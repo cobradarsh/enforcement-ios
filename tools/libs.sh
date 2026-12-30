@@ -138,28 +138,20 @@ COMMON=(-target "$TARGET" -isysroot "$SDK" -O2 -w -fvisibility=hidden -ffunction
 echo "native libraries for $TARGET"
 rm -rf "$OUT"
 mkdir -p "$OUT/o"
-LIST="$OUT/commands"
-: > "$LIST"
-for f in "$SRC/$DJVU"/libdjvu/*.cpp; do
-    echo "$f" >> "$LIST"
-done
-export CC SRC OUT CONFIG DJVU
-FLAGS_FILE="$OUT/flags"
-printf '%q ' "${COMMON[@]}" > "$FLAGS_FILE"
-export FLAGS_FILE
 # One compiler per core; the first failure stops the script.
-xargs -P "$(sysctl -n hw.ncpu)" -I{} bash -c '
-    set -e
-    eval "FLAGS=($(cat "$FLAGS_FILE"))"
-    "$CC" "${FLAGS[@]}" -x c++ -std=gnu++14 -fvisibility-inlines-hidden -DHAVE_CONFIG_H -DDIR_DATADIR=\"/\" \
-        -I"$CONFIG" -I"$SRC/$DJVU" -I"$SRC/$DJVU/libdjvu" -c "{}" -o "$OUT/o/djvu-$(basename "{}" .cpp).o"
-' < "$LIST"
+{
+    echo 'set -e'
+    printf '%q ' "$CC" "${COMMON[@]}" -x c++ -std=gnu++14 -fvisibility-inlines-hidden -DHAVE_CONFIG_H '-DDIR_DATADIR="/"' \
+        -I"$CONFIG" -I"$SRC/$DJVU" -I"$SRC/$DJVU/libdjvu"
+    printf '%s\n' '-c "$1" -o "$(dirname "$0")/o/djvu-$(basename "$1" .cpp).o"'
+} > "$OUT/compile.sh"
+printf '%s\n' "$SRC/$DJVU"/libdjvu/*.cpp | xargs -n 1 -P "$(sysctl -n hw.ncpu)" bash "$OUT/compile.sh"
 for f in chm_lib lzx; do
     "$CC" "${COMMON[@]}" -DCHM_MT -DCHM_USE_PREAD -I"$SRC/chmlib" -c "$SRC/chmlib/$f.c" -o "$OUT/o/chm-$f.o"
 done
 "$CC" "${COMMON[@]}" -x c++ -std=gnu++14 -IApp/Native/include -I"$SRC/$DJVU/libdjvu" -I"$SRC/chmlib" \
     -c App/Native/booknative.cpp -o "$OUT/o/booknative.o"
 xcrun libtool -static -no_warning_for_no_symbols -o "$LIB" "$OUT"/o/*.o
-rm -rf "$OUT/o" "$LIST" "$FLAGS_FILE"
+rm -rf "$OUT/o" "$OUT/compile.sh"
 echo "$STAMP" > "$OUT/stamp"
 ls -la "$LIB"
