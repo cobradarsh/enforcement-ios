@@ -70,7 +70,7 @@ struct MeView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    TabHeading(title: "Me", line: "Your key, your colours, your data. All of it stays on this phone.").id("top")
+                    TabHeading(title: "Me", line: "Your key, your colours, your models, and what is sent where.").id("top")
                     keyCard.id("key")
                     SectionTitle("Colours", glyph: .palette).id("colours")
                     VStack(alignment: .leading, spacing: 14) {
