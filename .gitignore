@@ -1,0 +1,9 @@
+build/
+build-tests/
+build-sim/
+build-libs/
+out/
+shots/
+.DS_Store
+__pycache__/
+.phone-container
