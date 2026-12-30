@@ -319,17 +319,68 @@ struct Utf8Names {
     }
 };
 
-// Some kinds of archive only show that they are locked by failing; the reason then says so.
-bool needs_password(struct archive *reader) {
-    const Libarchive &lib = library();
-    const char *why = lib.error ? lib.error(reader) : nullptr;
-    if (why && (strcasestr(why, "encrypt") || strcasestr(why, "password") || strcasestr(why, "passphrase"))) return true;
-    return lib.anyEncrypted && lib.anyEncrypted(reader) > 0;
+// libarchive's RAR5 reader does not say that a file is encrypted, it only fails on it; the file's own header does.
+// Walks the headers alone, laid out as in https://www.rarlab.com/technote.htm.
+bool rar5_locked(const char *path) {
+    static const unsigned char mark[8] = {'R', 'a', 'r', '!', 0x1A, 0x07, 0x01, 0x00};
+    const auto number = [](const std::string &bytes, size_t &at) {
+        uint64_t value = 0;
+        for (int shift = 0; at < bytes.size() && shift < 63; shift += 7) {
+            const unsigned char c = (unsigned char)bytes[at++];
+            value |= uint64_t(c & 0x7F) << shift;
+            if (!(c & 0x80)) break;
+        }
+        return value;
+    };
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    bool locked = false;
+    unsigned char first[8];
+    if (fread(first, 1, 8, f) == 8 && memcmp(first, mark, 8) == 0) {
+        for (int block = 0; block < 100000 && !locked; block++) {
+            // A checksum of four bytes, then the header's size in up to three.
+            std::string start(7, 0);
+            if (fread(&start[0], 1, 7, f) != 7) break;
+            size_t at = 4;
+            const uint64_t size = number(start, at);
+            if (size < 2 || size > (2u << 20) || fseeko(f, off_t(at) - 7, SEEK_CUR) != 0) break;
+            std::string head(size_t(size), 0);
+            if (fread(&head[0], 1, head.size(), f) != head.size()) break;
+            at = 0;
+            const uint64_t type = number(head, at), flags = number(head, at);
+            const uint64_t extra = flags & 1 ? number(head, at) : 0, data = flags & 2 ? number(head, at) : 0;
+            if (type == 4) locked = true; // even the names are encrypted
+            if (type == 5 || extra > size || data > uint64_t(INT64_MAX)) break;
+            for (size_t e = head.size() - size_t(extra); type == 2 && e < head.size();) {
+                const uint64_t length = number(head, e);
+                if (length == 0 || length > head.size() - e) break;
+                const size_t next = e + size_t(length);
+                if (number(head, e) == 1) locked = true;
+                e = next;
+            }
+            if (fseeko(f, off_t(data), SEEK_CUR) != 0) break;
+        }
+    }
+    fclose(f);
+    return locked;
 }
 
 } // namespace
 
-struct bn_archive { struct archive *reader; };
+struct bn_archive {
+    struct archive *reader;
+    std::string path;
+};
+
+// Why the last call failed: -2 it needs a password, -3 a kind of packing it does not know, -1 damage.
+static int reason(bn_archive *a) {
+    const Libarchive &lib = library();
+    const char *why = lib.error ? lib.error(a->reader) : nullptr;
+    const auto says = [why](const char *word) { return why && strcasestr(why, word); };
+    if (says("encrypt") || says("password") || says("passphrase") ||
+        (lib.anyEncrypted && lib.anyEncrypted(a->reader) > 0) || rar5_locked(a->path.c_str())) return -2;
+    return says("unsupported") || says("unavailable") ? -3 : -1;
+}
 
 bn_archive *bn_archive_open(const char *path) {
     const Libarchive &lib = library();
@@ -343,7 +394,7 @@ bn_archive *bn_archive_open(const char *path) {
         lib.release(reader);
         return nullptr;
     }
-    return new bn_archive{reader};
+    return new bn_archive{reader, path};
 }
 
 void bn_archive_close(bn_archive *a) {
@@ -361,7 +412,7 @@ int bn_archive_next(bn_archive *a, const char **name, int *is_file, int *locked)
     int tries = 0;
     do state = lib.next(a->reader, &entry); while (state == -10 && ++tries < 100);
     if (state == 1) return 0;
-    if (state < -20 || state == -10 || !entry) return needs_password(a->reader) ? -2 : -1;
+    if (state < -20 || state == -10 || !entry) return reason(a);
     *name = lib.name8 ? lib.name8(entry) : nullptr;
     if (!*name) *name = lib.name(entry);
     if (!*name) *name = "";
@@ -372,7 +423,7 @@ int bn_archive_next(bn_archive *a, const char **name, int *is_file, int *locked)
 
 long bn_archive_read(bn_archive *a, void *buffer, size_t size) {
     const long got = long(library().read(a->reader, buffer, size));
-    return got >= 0 ? got : needs_password(a->reader) ? -2 : -1;
+    return got >= 0 ? got : reason(a);
 }
 
 const char *bn_archive_version(void) {

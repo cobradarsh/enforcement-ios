@@ -35,7 +35,7 @@ enum ArchiveReader {
             while true {
                 let got = bn_archive_read(archive, buffer, size)
                 if got == 0 { break }
-                guard got > 0 else { throw got == -2 ? BookProblem.needsPassword : BookProblem.damaged }
+                guard got > 0 else { throw problem(got) }
                 total += got
                 guard total <= sizeLimit else { throw BookProblem.tooLarge }
                 try handle.write(contentsOf: Data(bytesNoCopy: buffer, count: got, deallocator: .none))
@@ -50,6 +50,14 @@ enum ArchiveReader {
         names.sorted { a, b in
             let order = a.compare(b, options: [.numeric, .caseInsensitive, .diacriticInsensitive])
             return order == .orderedSame ? a < b : order == .orderedAscending
+        }
+    }
+
+    private static func problem(_ code: Int) -> BookProblem {
+        switch code {
+        case -2: return .needsPassword
+        case -3: return .unsupported("This archive is packed in a way that cannot be unpacked here. Unpack it on a computer and send it as a ZIP.")
+        default: return .damaged
         }
     }
 
@@ -69,8 +77,7 @@ enum ArchiveReader {
                 if path.hasPrefix("__MACOSX/") || (path as NSString).lastPathComponent.hasPrefix("._") { continue }
                 try visit(path, locked != 0, archive)
             case 0: return
-            case -2: throw BookProblem.needsPassword
-            default: throw BookProblem.damaged
+            case let code: throw problem(Int(code))
             }
         }
     }

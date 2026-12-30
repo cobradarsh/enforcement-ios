@@ -35,10 +35,10 @@ unsigned char *bn_chm_read(bn_chm *file, const char *path, size_t limit, size_t 
 typedef struct bn_archive bn_archive;
 bn_archive *bn_archive_open(const char *path);
 void bn_archive_close(bn_archive *archive);
-// 1: there is a next entry, 0: the end, -1: damaged or a kind it can't read, -2: it needs a password.
+// 1: there is a next entry, 0: the end, -1: damaged, -2: it needs a password, -3: a kind of packing it can't read.
 // `name` is valid until the next call.
 int bn_archive_next(bn_archive *archive, const char **name, int *is_file, int *locked);
-// How many bytes came (0 at the entry's end), -1 when it can't be unpacked, -2 when it needs a password.
+// How many bytes came (0 at the entry's end), or -1, -2 or -3 as above.
 long bn_archive_read(bn_archive *archive, void *buffer, size_t size);
 const char *bn_archive_version(void);
 
