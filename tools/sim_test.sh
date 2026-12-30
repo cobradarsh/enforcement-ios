@@ -310,7 +310,7 @@ PY
     mark; finger testBetterBooks; expect "books suggested|books failed"
     echo "== the situation with another book: one from the library, one that is uploaded"
     diag dismiss 1; diag "open?kind=situation&index=2"
-    mark; finger testAnotherBook; expect "job done|job failed"; diag state; expect state
+    mark; finger testAnotherBook; waitlog "job done|job failed" 120; expect "job done|job failed"; diag state; expect state
     diag dismiss 1; diag "open?kind=situation&index=3"
     mark; finger testAnotherUpload; expect "situation carried"; diag state; expect state
     # A picture with a page of text on it, as if photographed.

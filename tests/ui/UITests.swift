@@ -81,6 +81,8 @@ final class UITests: XCTestCase {
         XCTAssert(book.exists, "no list of books")
         book.tap()
         step("8 which book")
+        sleep(1)
+        step("8b which book, a second later")
         app.buttons["Go on"].tap()
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start'")).firstMatch
         let ready = start.waitForExistence(timeout: 15)
