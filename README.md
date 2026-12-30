@@ -5,8 +5,8 @@ page of it. Describe a situation (optional), and you get what the book says you 
 
 - **Library.** EPUB, Kindle (MOBI, AZW, AZW3, KF8, Print Replica), PDF with text or scanned, FB2, DjVu, CHM, CBZ / CBR /
   CB7 / CBT, Word, OpenDocument, Pages, PowerPoint, RTF, HTML, Markdown, plain text, photos and scanned pages. Scans are
-  read on the phone (Vision). The files and everything taken from them stay on the phone. Copy-protected books can't be
-  opened.
+  read on the phone (Vision). The files and everything taken from them are stored on the phone; for an analysis the text
+  goes to Anthropic. Copy-protected books can't be opened.
 - **Analysis.** The main ideas with how, when and when not, a chapter map, where the book is weak. Every quote is
   compared with the text on the phone; one that is not in the book is not shown as a quote.
 - **Situation.** A plan: what is going on, 4 to 8 moves with steps, words to say, the moment, its signs, what to do if it
