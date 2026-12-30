@@ -192,8 +192,10 @@ final class Library: ObservableObject {
                 try FileManager.default.copyItem(at: u, to: folder(b.id).appendingPathComponent(b.file))
             } catch {
                 say("The file could not be copied: \(error.localizedDescription)")
+                try? FileManager.default.removeItem(at: folder(b.id))
                 continue
             }
+            Paths.dropCopy(u)
             begin(b)
             ids.append(b.id)
         }
@@ -224,6 +226,7 @@ final class Library: ObservableObject {
             let open = u.startAccessingSecurityScopedResource()
             defer { if open { u.stopAccessingSecurityScopedResource() } }
             if (try? FileManager.default.copyItem(at: u, to: dir.appendingPathComponent(String(format: "%04d.jpg", n + 1)))) != nil { n += 1 }
+            Paths.dropCopy(u)
         }
         guard n > 0 else {
             try? FileManager.default.removeItem(at: folder(b.id))

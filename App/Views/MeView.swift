@@ -36,7 +36,10 @@ final class MeModel: ObservableObject {
         let root = l.root
         Task {
             let open = url.startAccessingSecurityScopedResource()
-            defer { if open { url.stopAccessingSecurityScopedResource() } }
+            defer {
+                if open { url.stopAccessingSecurityScopedResource() }
+                Paths.dropCopy(url)
+            }
             do {
                 let o = try await Task.detached(priority: .userInitiated) {
                     try Transfer.unpack(url, into: root) { f in Task { @MainActor in if MeModel.shared.unpacking != nil { MeModel.shared.unpacking = f } } }
@@ -63,7 +66,6 @@ struct MeView: View {
     @AppStorage(Pref.workspace) private var workspace = ""
     @State private var key = ""
     @State private var removing = false
-    @State private var bringing = false
     @State private var more = false
 
     var body: some View {
@@ -108,7 +110,6 @@ struct MeView: View {
         }
         .screen()
         .toolbar(.hidden, for: .navigationBar)
-        .fileImporter(isPresented: $bringing, allowedContentTypes: [.item]) { r in if case .success(let u) = r { model.bringIn(u) } }
         .sheet(isPresented: Binding(get: { model.packed != nil }, set: { if !$0 { model.packed = nil } })) {
             if let u = model.packed { ShareSheet(items: [u]).presentationDetents([.medium, .large]) }
         }
@@ -193,7 +194,7 @@ struct MeView: View {
             } else {
                 HStack(spacing: 10) {
                     Button { model.pack() } label: { Label("Send", systemImage: "square.and.arrow.up") }.buttonStyle(QuietButton()).disabled(library.books.isEmpty)
-                    Button { bringing = true } label: { Label("Bring in", systemImage: "square.and.arrow.down") }.buttonStyle(QuietButton())
+                    Button { FilePicker.show(several: false) { if let u = $0.first { model.bringIn(u) } } } label: { Label("Bring in", systemImage: "square.and.arrow.down") }.buttonStyle(QuietButton())
                 }
             }
         }

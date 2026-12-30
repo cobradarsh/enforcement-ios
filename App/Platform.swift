@@ -16,6 +16,14 @@ enum Paths {
     /// Invented sample data for the test hooks, never mixed with the owner's own.
     static var demo: URL { caches.appendingPathComponent("en-demo", isDirectory: true) }
 
+    /// Files that iOS copied for the app (from the file chooser or "Open in") lie in its inbox folders, and iOS leaves
+    /// them there. Once they are taken in, that copy goes; anything elsewhere is left alone.
+    static func dropCopy(_ u: URL) {
+        let path = u.resolvingSymlinksInPath().path, home = URL(fileURLWithPath: NSHomeDirectory()).resolvingSymlinksInPath().path
+        guard path.hasPrefix(home + "/"), path.contains("Inbox/") else { return }
+        try? FileManager.default.removeItem(at: u)
+    }
+
     /// A folder for one-off files, made on demand.
     static func scratch(_ name: String) -> URL {
         let u = FileManager.default.temporaryDirectory.appendingPathComponent(name + "-" + UUID().uuidString, isDirectory: true)

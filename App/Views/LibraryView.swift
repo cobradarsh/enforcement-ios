@@ -53,7 +53,6 @@ struct UploadCard: View {
     @EnvironmentObject private var library: Library
     @EnvironmentObject private var router: Router
     @Environment(\.theme) private var t
-    @State private var files = false
     @State private var photos = false
     @State private var camera = false
     @State private var picked: [PhotosPickerItem] = []
@@ -61,7 +60,7 @@ struct UploadCard: View {
 
     var body: some View {
         Menu {
-            Button { files = true } label: { Label("Files: ebooks, documents, pictures", systemImage: "folder") }
+            Button { choose() } label: { Label("Files: ebooks, documents, pictures", systemImage: "folder") }
             Button { photos = true } label: { Label("Photos", systemImage: "photo.on.rectangle") }
             if VNDocumentCameraViewController.isSupported {
                 Button { camera = true } label: { Label("Scan with the camera", systemImage: "doc.viewfinder") }
@@ -82,13 +81,6 @@ struct UploadCard: View {
             .card(padding: 18)
         }
         .accessibilityLabel("Upload a book or pictures")
-        .fileImporter(isPresented: $files, allowedContentTypes: [.item], allowsMultipleSelection: true) { r in
-            switch r {
-            case .success(let urls):
-                if let l = urls.first(where: { Transfer.isLibrary($0) }) { MeModel.shared.bringIn(l) } else { router.added(library.add(files: urls)) }
-            case .failure(let e): library.say(e.localizedDescription)
-            }
-        }
         .photosPicker(isPresented: $photos, selection: $picked, maxSelectionCount: 300, selectionBehavior: .ordered, matching: .images)
         .onChange(of: picked) { items in
             guard !items.isEmpty else { return }
@@ -113,6 +105,12 @@ struct UploadCard: View {
                 if let id = library.add(pictures: pages) { router.added([id]) }
             }
             .ignoresSafeArea()
+        }
+    }
+
+    private func choose() {
+        FilePicker.show(several: true) { urls in
+            if let l = urls.first(where: { Transfer.isLibrary($0) }) { MeModel.shared.bringIn(l) } else { router.added(library.add(files: urls)) }
         }
     }
 }
