@@ -1,0 +1,2 @@
+== build for the simulator (screens,themes)
+tools/sim_test.sh: line 43: 26574 Killed: 9               xcrun actool App/Assets.xcassets --compile "$APP" --platform iphonesimulator --minimum-deployment-target "$MIN_IOS" --target-device iphone --app-icon AppIcon --output-partial-info-plist "$OUT/assets-info.plist" --errors --output-format human-readable-text > /dev/null

@@ -1,0 +1,81 @@
+== native libraries (DjVu, CHM)
+native libraries: build-libs/iphoneos-arm64/libbooknative.a is up to date
+== swift swift-driver version: 1.120.5 <unknown>:0: warning: using sysroot for 'iPhoneOS' but targeting 'MacOSX', trollstore, iOS 16.0 and later
+   App/Background.swift
+   App/Books/Archive.swift
+   App/Books/Chm.swift
+   App/Books/Djvu.swift
+   App/Books/Importer.swift
+   App/Books/Ocr.swift
+   App/Books/OfficeWeb.swift
+   App/Books/PageSource.swift
+   App/Core/Answers.swift
+   App/Core/Books/BookReader.swift
+   App/Core/Books/BookText.swift
+   App/Core/Books/BookTypes.swift
+   App/Core/Books/Bytes.swift
+   App/Core/Books/Epub.swift
+   App/Core/Books/Fb2.swift
+   App/Core/Books/Markup.swift
+   App/Core/Books/Mobi.swift
+   App/Core/Books/Office.swift
+   App/Core/Books/PlainText.swift
+   App/Core/Books/Reflow.swift
+   App/Core/Books/Rtf.swift
+   App/Core/Books/WebPage.swift
+   App/Core/Books/Zip.swift
+   App/Core/Claude.swift
+   App/Core/Estimate.swift
+   App/Core/Models.swift
+   App/Core/Palette.swift
+   App/Core/Prompts.swift
+   App/Core/Reading.swift
+   App/Core/Recall.swift
+   App/Core/Score.swift
+   App/Core/Util.swift
+   App/Demo.swift
+   App/Diag.swift
+   App/EnforcementApp.swift
+   App/Engine.swift
+   App/Library.swift
+   App/Lock.swift
+   App/Platform.swift
+   App/Reminders.swift
+   App/Transfer.swift
+   App/UI/IconGallery.swift
+   App/UI/Icons.swift
+   App/UI/Theme.swift
+   App/Views/AskView.swift
+   App/Views/BookView.swift
+   App/Views/EnforceView.swift
+   App/Views/LibraryView.swift
+   App/Views/MeView.swift
+   App/Views/PlanView.swift
+   App/Views/ReaderView.swift
+   App/Views/RetentionView.swift
+   App/Views/RunSheet.swift
+   App/Views/SituationsView.swift
+App/UI/Icons.swift:31:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[Glyph : GlyphArt]', consider removing it
+ 29 |     nonisolated static func of(_ glyph: Glyph) -> GlyphArt { table[glyph] ?? GlyphArt(back: "O 12 12 9", line: "=") }
+ 30 | 
+ 31 |     nonisolated(unsafe) private static let table: [Glyph: GlyphArt] = {
+    |     `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[Glyph : GlyphArt]', consider removing it
+ 32 |         var t: [Glyph: GlyphArt] = [:]
+ 33 |         for g in Glyph.allCases { t[g] = GlyphArt.draw(g) }
+== asset catalog
+/* com.apple.actool.compilation-results */
+/Users/runner/work/enforcement-ios/enforcement-ios/build/Payload/Enforcement.app/AppIcon60x60@2x.png
+/Users/runner/work/enforcement-ios/enforcement-ios/build/Payload/Enforcement.app/AppIcon76x76@2x~ipad.png
+/Users/runner/work/enforcement-ios/enforcement-ios/build/Payload/Enforcement.app/Assets.car
+/Users/runner/work/enforcement-ios/enforcement-ios/build/assets-info.plist
+
+== Info.plist
+build/Payload/Enforcement.app/Info.plist: OK
+== sign (TrollStore keeps these entitlements)
+== package
+total 8000
+drwxr-xr-x   5 runner  staff      160 Dec 30 13:37 .
+drwxr-xr-x  17 runner  staff      544 Dec 30 13:34 ..
+-rw-r--r--   1 runner  staff      654 Dec 30 13:37 assets-info.plist
+-rw-r--r--   1 runner  staff  4087991 Dec 30 13:37 Enforcement.ipa
+drwxr-xr-x   3 runner  staff       96 Dec 30 13:34 Payload

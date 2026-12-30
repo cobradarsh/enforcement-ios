@@ -1,0 +1,29 @@
+commit 19a765918352dca28eab37d9694c40bdef651b7a
+== types (arm-ipa, iOS 16.0)
+types: exit 0, 0 errors, 2 warnings
+== installable files
+/Applications/Xcode_16.0.0.app
+/Applications/Xcode_16.0.app
+/Applications/Xcode_16.1.0.app
+/Applications/Xcode_16.1.app
+/Applications/Xcode_16.2.0.app
+/Applications/Xcode_16.2.app
+/Applications/Xcode_16.3.0.app
+/Applications/Xcode_16.3.app
+/Applications/Xcode_16.4.0.app
+/Applications/Xcode_16.4.app
+/Applications/Xcode_16.app
+/Applications/Xcode_26.0.1.app
+/Applications/Xcode_26.0.app
+/Applications/Xcode_26.1.1.app
+/Applications/Xcode_26.1.app
+/Applications/Xcode_26.2.0.app
+/Applications/Xcode_26.2.app
+/Applications/Xcode_26.3.0.app
+/Applications/Xcode_26.3.app
+/Applications/Xcode.app
+trollstore: exit 0
+d59eb378a1282aaf64c64cfd41ad372b48cad7a49c37413f10bb92dcae6160bc  out/Enforcement.ipa
+== simulator: screens,themes
+tools/live_step.sh: line 72: 26841 Killed: 9               sleep 5
+finished (137) 13:38:47
