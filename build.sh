@@ -17,7 +17,7 @@ APP="$OUT/Payload/Enforcement.app"
 MIN_IOS=16.0
 FLAGS=()
 if [ "$FLAVOR" = stock ]; then
-    MIN_IOS=27.0
+    MIN_IOS="${ENFORCEMENT_MIN:-27.0}"
     FLAGS=(-D IOS27)
 fi
 rm -rf "$OUT"

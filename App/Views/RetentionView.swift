@@ -80,8 +80,6 @@ struct RetentionView: View {
             router.tab = .me
             return
         }
-        let s = library.situations(of: id).first { !$0.rounds.isEmpty }
-        _ = s
         engine.start(Job(book: id, situation: nil, steps: steps, reader: writer, writer: writer))
     }
 

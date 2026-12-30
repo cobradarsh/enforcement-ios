@@ -41,7 +41,7 @@ struct PageStyle: Equatable {
     var theme: String
 
     /// One stored page: headings, paragraphs, list items, and the passage that was asked for in a light colour.
-    func set(_ page: BookPage, number: Int, quote: String) -> NSAttributedString {
+    func set(_ page: BookPage, quote: String) -> NSAttributedString {
         let t = Palette.named(theme)
         let face = ReadingFont.named(font)
         let ink = UIColor(hex: t.text)
@@ -110,6 +110,8 @@ struct ReaderView: View {
     @Environment(\.dismiss) private var dismiss
     let id: String
     let quote: String
+    /// The page it was opened on: the quote stands there.
+    private let first: Int
     @State private var page: Int
     @State private var pages: [BookPage] = []
     @State private var bars = true
@@ -127,6 +129,7 @@ struct ReaderView: View {
     init(id: String, page: Int, quote: String) {
         self.id = id
         self.quote = quote
+        first = page
         _page = State(initialValue: page)
         _jump = State(initialValue: (page, 0))
     }
@@ -141,11 +144,11 @@ struct ReaderView: View {
                 if picture {
                     OriginalPages(book: b, folder: library.folder(id), page: $page, count: pages.count) { toggle() }
                 } else if turns {
-                    TurningPages(pages: pages, style: style, quote: quote, quotePage: jump.turn == 0 ? jump.page : 0, jump: jump, page: $page) { toggle() }
+                    TurningPages(pages: pages, style: style, quote: quote, quotePage: first, jump: jump, page: $page) { toggle() }
                         .padding(.top, 34)
                         .padding(.bottom, 26)
                 } else {
-                    ScrollingPages(pages: pages, style: style, quote: quote, jump: jump, page: $page) { toggle() }
+                    ScrollingPages(pages: pages, style: style, quote: quote, quotePage: first, jump: jump, page: $page) { toggle() }
                         .ignoresSafeArea(edges: .bottom)
                 }
             } else {
@@ -256,6 +259,7 @@ private struct ScrollingPages: View {
     let pages: [BookPage]
     let style: PageStyle
     let quote: String
+    let quotePage: Int
     let jump: (page: Int, turn: Int)
     @Binding var page: Int
     let tap: () -> Void
@@ -267,9 +271,7 @@ private struct ScrollingPages: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(pages.indices, id: \.self) { i in
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(AttributedString(style.set(pages[i], number: i + 1, quote: i + 1 == jump.page && jump.turn == 0 ? quote : "")))
-                                .textSelection(.enabled)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            PageText(page: pages[i], style: style, quote: i + 1 == quotePage ? quote : "", tap: tap)
                             HStack(spacing: 10) {
                                 Rectangle().fill(t.line).frame(height: 0.5)
                                 Text("\(i + 1)").font(.system(size: 12, weight: .medium, design: .serif)).foregroundStyle(t.soft)
@@ -283,16 +285,77 @@ private struct ScrollingPages: View {
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 58)
                 .padding(.bottom, 110)
             }
+            // The bars lie over the text; a page that is jumped to starts below them.
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 54) }
             .onTapGesture(perform: tap)
-            .onAppear { if jump.page > 1 { DispatchQueue.main.async { proxy.scrollTo(jump.page, anchor: .top) } } }
-            .onChange(of: jump.turn) { _ in proxy.scrollTo(jump.page, anchor: .top) }
+            .onAppear { if jump.page > 1 { reach(jump.page, proxy) } }
+            .onChange(of: jump.turn) { _ in reach(jump.page, proxy) }
         }
     }
 
+    /// Rows that were never on screen have no height yet, so the first jump can land beside the page; the second one is exact.
+    private func reach(_ page: Int, _ proxy: ScrollViewProxy) {
+        DispatchQueue.main.async { proxy.scrollTo(page, anchor: .top) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { proxy.scrollTo(page, anchor: .top) }
+    }
+
     private func tell() { if let first = seen.min(), first != page { page = first } }
+}
+
+/// One page as text that can be selected. A text view, because SwiftUI's own text ignores paragraph spacing,
+/// justified lines and hyphens.
+private struct PageText: UIViewRepresentable {
+    let page: BookPage
+    let style: PageStyle
+    let quote: String
+    let tap: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView(usingTextLayoutManager: false)
+        v.isEditable = false
+        v.isScrollEnabled = false
+        v.backgroundColor = .clear
+        v.textContainerInset = .zero
+        v.textContainer.lineFragmentPadding = 0
+        v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let g = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))
+        g.delegate = context.coordinator
+        v.addGestureRecognizer(g)
+        return v
+    }
+
+    func updateUIView(_ v: UITextView, context: Context) {
+        let c = context.coordinator
+        c.tap = tap
+        guard c.page != page || c.style != style || c.quote != quote else { return }
+        (c.page, c.style, c.quote) = (page, style, quote)
+        v.attributedText = style.set(page, quote: quote)
+        v.tintColor = UIColor(hex: Palette.named(style.theme).accent)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        guard let w = proposal.width, w > 1, w < 10_000 else { return nil }
+        return CGSize(width: w, height: uiView.sizeThatFits(CGSize(width: w, height: .greatestFiniteMagnitude)).height.rounded(.up))
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var page: BookPage?
+        var style: PageStyle?
+        var quote = ""
+        var tap: () -> Void = {}
+
+        @objc func tapped(_ g: UITapGestureRecognizer) {
+            // The tap that takes a selection away is not one for the bars.
+            guard let v = g.view as? UITextView, v.selectedRange.length == 0 else { return }
+            tap()
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { !(other is UITapGestureRecognizer) }
+    }
 }
 
 // MARK: Turning pages
@@ -434,7 +497,7 @@ private final class TurnView: UIView {
         if let p = ready[n] { return p }
         guard let page = pages[safe: n - 1], let style, laid.width > 0 else { return nil }
         let text = page.text.isEmpty ? BookPage(text: "This page has no text.") : page
-        let p = SetPage(style.set(text, number: n, quote: n == quotePage ? quote : ""), size: laid)
+        let p = SetPage(style.set(text, quote: n == quotePage ? quote : ""), size: laid)
         if ready.count > 8 { ready = ready.filter { abs($0.key - n) < 3 } }
         ready[n] = p
         return p
@@ -449,7 +512,6 @@ private final class TurnView: UIView {
         screen = min(screen, max(0, p.screens.count - 1))
         canvas.page = p
         canvas.screen = screen
-        tell(at)
     }
 
     private func move(_ by: Int) {
@@ -464,6 +526,8 @@ private final class TurnView: UIView {
         }
         // A short blend, as quiet as e-ink but without its flash.
         UIView.transition(with: canvas, duration: 0.16, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.draw() }
+        // Only a turn moves the page number; while the slider is dragged the number leads.
+        tell(at)
     }
 
     @objc private func tapped(_ g: UITapGestureRecognizer) {

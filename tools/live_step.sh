@@ -14,6 +14,31 @@ echo "types: exit $CODE, $(grep -c 'error:' out/types.txt) errors, $(grep -c 'wa
 publish types || true
 [ "$CODE" = 0 ] || exit 1
 
+if [[ ",${PARTS:-}," == *",ipa,"* ]]; then
+    echo "== installable files"
+    ls -d /Applications/Xcode*.app
+    if [ "${MACHINE%%-*}" = xcode ]; then
+        ENFORCEMENT_FLAVOR=stock bash build.sh > out/build-stock.txt 2>&1
+        echo "stock: exit $?"
+        cp build/Enforcement-stock.ipa out/ 2>/dev/null
+    else
+        bash build.sh > out/build.txt 2>&1
+        echo "trollstore: exit $?"
+        cp build/Enforcement.ipa out/ 2>/dev/null
+        publish ipa || true
+        # The iPhone 18 copy with the newest Xcode here, in case no machine with Xcode 27 turns up.
+        NEWEST=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+        if [ -n "$NEWEST" ]; then
+            DEVELOPER_DIR="$NEWEST/Contents/Developer" ENFORCEMENT_MIN="$(DEVELOPER_DIR="$NEWEST/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1).0" ENFORCEMENT_FLAVOR=stock bash build.sh > out/build-stock.txt 2>&1
+            echo "stock with $NEWEST: exit $?"
+            cp build/Enforcement-stock.ipa out/ 2>/dev/null
+        fi
+    fi
+    shasum -a 256 out/*.ipa
+    publish ipa || true
+    [ "$PARTS" = ipa ] && exit 0
+fi
+
 small() { # new pictures, small, into out/shots
     mkdir -p out/shots
     local f o
