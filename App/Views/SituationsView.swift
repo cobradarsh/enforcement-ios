@@ -127,7 +127,7 @@ struct NewSituationSheet: View {
                     .buttonStyle(MainButton())
                     .disabled(text.trimmed.isEmpty || library.book(book) == nil)
                     .padding(.horizontal, 18).padding(.vertical, 10)
-                    .background(t.bg.opacity(0.94).ignoresSafeArea())
+                    .background(BottomBar())
             }
         }
     }

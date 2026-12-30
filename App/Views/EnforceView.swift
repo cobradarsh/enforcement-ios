@@ -214,7 +214,7 @@ struct EnforceSheet: View {
                 Button(chosen.isEmpty ? "Choose what to enforce" : "Enforce \(chosen.count) \(chosen.count == 1 ? "move" : "moves")") { save(moves) }
                     .buttonStyle(MainButton()).disabled(chosen.isEmpty)
                     .padding(.horizontal, 18).padding(.vertical, 10)
-                    .background(t.bg.opacity(0.94).ignoresSafeArea())
+                    .background(BottomBar())
             }
         }
         .onAppear {

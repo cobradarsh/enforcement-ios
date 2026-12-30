@@ -61,7 +61,7 @@ struct RunSheet: View {
                 .disabled(blocked)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
-                .background(t.bg.opacity(0.94).ignoresSafeArea())
+                .background(BottomBar())
             }
         }
     }

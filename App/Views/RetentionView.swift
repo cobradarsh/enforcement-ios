@@ -89,7 +89,9 @@ struct RetentionView: View {
         TestRow(book: b, retention: r)
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) { ForEach(Mode.allCases, id: \.self) { m in Chip(text: m.rawValue, on: mode == m) { mode = m } } }
+                .padding(.horizontal, 18)
         }
+        .padding(.horizontal, -18)
         .id("modes")
         switch mode {
         case .pictures: deck(b, r)

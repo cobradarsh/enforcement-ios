@@ -240,6 +240,21 @@ struct FloatingStyle<S: InsettableShape>: ViewModifier {
     }
 }
 
+/// What stands behind the main button at the bottom of a sheet: the list fades out above it and never shows through.
+struct BottomBar: View {
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [t.bg.opacity(0), t.bg], startPoint: .top, endPoint: .bottom).frame(height: 24)
+            t.bg
+        }
+        .padding(.top, -24)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+    }
+}
+
 // MARK: Buttons
 
 /// The main call to action, in the accent colour.

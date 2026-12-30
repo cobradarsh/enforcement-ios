@@ -81,7 +81,9 @@ struct PlanView: View {
                     Chip(text: i == 0 ? "First plan" : "After \(Clock.format(r.made, "d MMM"))", on: i == n) { round = i }
                 }
             }
+            .padding(.horizontal, 18)
         }
+        .padding(.horizontal, -18)
     }
 }
 
@@ -359,7 +361,7 @@ struct OutcomeSheet: View {
                 .buttonStyle(MainButton())
                 .disabled(text.trimmed.isEmpty)
                 .padding(.horizontal, 18).padding(.vertical, 10)
-                .background(t.bg.opacity(0.94).ignoresSafeArea())
+                .background(BottomBar())
             }
         }
     }

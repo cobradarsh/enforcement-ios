@@ -100,7 +100,7 @@ struct AskView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(t.bg.opacity(0.94).ignoresSafeArea())
+        .background(BottomBar())
     }
 
     private func send(_ q: String) {
