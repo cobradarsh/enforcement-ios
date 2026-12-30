@@ -1,0 +1,67 @@
+name: Build IPA for a stock iPhone (iOS 27 SDK)
+
+# The copy for the iPhone 18 Pro Max (iOS 27, no TrollStore): built with the iOS 27 SDK and the code under
+# `#if IOS27`, no private entitlements, symbols stripped. It is signed ad hoc only; whoever installs it signs it with
+# their certificate.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - App/**
+      - build.sh
+      - tools/libs.sh
+      - .github/workflows/stock.yml
+
+concurrency:
+  group: stock-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stock:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: build-libs
+          key: libs-ios27-${{ hashFiles('tools/libs.sh', 'App/Native/**') }}
+
+      - name: Use the newest released Xcode on this machine, show the toolchain
+        run: |
+          sw_vers || true
+          NEWEST=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun swiftc --version
+
+      - name: Build
+        run: ENFORCEMENT_FLAVOR=stock bash build.sh
+
+      - name: Verify (what a signer will find)
+        run: |
+          APP=build/Payload/Enforcement.app
+          xcrun lipo -info "$APP/Enforcement"
+          xcrun otool -l "$APP/Enforcement" | grep -A5 LC_BUILD_VERSION | head -6
+          plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|MinimumOSVersion|CFBundleShortVersionString|CFBundleVersion|DTSDKName|DTPlatformVersion|NSCamera' || true
+          echo "-- readings that carry on after the app is left:"
+          plutil -extract BGTaskSchedulerPermittedIdentifiers.0 raw -o - "$APP/Info.plist" | grep -x 'com.cobradarsh.enforcement.reading.\*'
+          plutil -extract UIBackgroundModes json -o - "$APP/Info.plist"; echo
+          echo "-- entitlements (should be none):"
+          codesign -d --entitlements - --xml "$APP/Enforcement" 2>/dev/null | plutil -p - 2>/dev/null || echo "(none)"
+          if codesign -d --entitlements - --xml "$APP/Enforcement" 2>/dev/null | grep -q -E 'TROLLSTORE|com.apple.private'; then echo "private entitlements are still in"; exit 1; fi
+          if strings "$APP/Enforcement" | grep -q "TROLLSTORE"; then echo "TrollStore identifiers are still in the binary"; exit 1; fi
+          [ ! -d "$APP/PlugIns" ] && [ ! -d "$APP/Frameworks" ] && echo "one binary, no extensions, no frameworks: one app ID is enough"
+          codesign --verify --deep --verbose "$APP"
+          ls -la "$APP"
+          du -sh "$APP" "$APP/Enforcement"
+          shasum -a 256 build/Enforcement-stock.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Enforcement-stock
+          path: build/Enforcement-stock.ipa
+          if-no-files-found: error

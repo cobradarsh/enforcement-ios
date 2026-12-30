@@ -6,7 +6,7 @@ import UserNotifications
 /// a long reading is finished. All of them are made on the phone.
 @MainActor
 enum Reminders {
-    private static let center = UNUserNotificationCenter.current()
+    private nonisolated static let center = UNUserNotificationCenter.current()
     static let moveCategory = "en.move"
     static let recallCategory = "en.recall"
 

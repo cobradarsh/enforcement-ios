@@ -134,6 +134,7 @@ final class Library: ObservableObject {
         saveReminders()
         let f = folder(id)
         Self.disk.async { try? FileManager.default.removeItem(at: f) }
+        Secrets.set(nil, for: PdfReader.account(id))
         if !dead.isEmpty { Reminders.refresh(self) }
     }
 
@@ -222,11 +223,11 @@ final class Library: ObservableObject {
         })
     }
 
-    static func pictureTitle(_ n: Int) -> String {
+    nonisolated static func pictureTitle(_ n: Int) -> String {
         (n == 1 ? "Picture" : "\(n) pictures") + " of " + Clock.format(Date(), "d MMM, h:mm a")
     }
 
-    static func titleFrom(_ name: String) -> String {
+    nonisolated static func titleFrom(_ name: String) -> String {
         let base = (name as NSString).deletingPathExtension.replacingOccurrences(of: "_", with: " ")
         let t = base.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmed
         return t.isEmpty ? "Untitled" : t

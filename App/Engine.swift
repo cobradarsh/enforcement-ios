@@ -255,6 +255,19 @@ final class Engine: ObservableObject {
         }
     }
 
+    /// Test hooks: a run on screen without one.
+    func pretend(_ book: String, on: Bool) {
+        jobs.removeAll { $0.id == "pretend" }
+        live["pretend"] = nil
+        guard on else { return }
+        let parts = (0..<9).map { PartRange(from: $0 * 40 + 1, to: $0 * 40 + 40, tokens: 30_000) }
+        var j = Job(id: "pretend", book: book, steps: [.read, .report, .retention, .draw], reader: ClaudeModel.default, writer: ClaudeModel.default, ranges: parts)
+        for i in 0..<4 { j.got[i] = PartNotes(from: parts[i].from, to: parts[i].to) }
+        j.spent = 0.31
+        jobs.insert(j, at: 0)
+        live["pretend"] = JobLive(line: "p. 161-200: Weighing how silence works in a negotiation", fraction: 0.32, runsOn: true)
+    }
+
     // MARK: The steps
 
     private func perform(_ step: Job.Step, _ id: String, _ time: BackgroundTime) async throws {

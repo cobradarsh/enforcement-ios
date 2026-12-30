@@ -1,0 +1,65 @@
+name: Build IPA (TrollStore)
+
+# The copy for the iPhone 14 Pro Max on iOS 16.5 with TrollStore: signed ad hoc with the entitlements in
+# App/app.entitlements. The logic tests run beside it (tests.yml).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
+      - docs/**
+      - tests/**
+      - tools/phone.sh
+      - tools/phone_pass.sh
+      - tools/sim_test.sh
+      - tools/make_icon.py
+      - tools/iphone18.py
+      - .github/workflows/simulator.yml
+      - .github/workflows/stock.yml
+      - .github/workflows/tests.yml
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Intel: the Apple-chip macOS runners often wait 15+ minutes or are never assigned.
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: build-libs
+          key: libs-ios16-${{ hashFiles('tools/libs.sh', 'App/Native/**') }}
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun swiftc --version
+
+      - name: Build
+        run: bash build.sh
+
+      - name: Verify
+        run: |
+          APP=build/Payload/Enforcement.app
+          xcrun lipo -info "$APP/Enforcement"
+          xcrun otool -l "$APP/Enforcement" | grep -A5 LC_BUILD_VERSION | head -6
+          xcrun otool -L "$APP/Enforcement"
+          plutil -p "$APP/Info.plist" | grep -E 'CFBundleIdentifier|AppIcon|MinimumOSVersion|CFBundleShortVersionString|NSCamera' || true
+          codesign -d --entitlements - --xml "$APP/Enforcement" | plutil -p - || true
+          codesign --verify --deep --verbose "$APP"
+          ls -la "$APP"
+          du -sh "$APP" "$APP/Enforcement"
+          shasum -a 256 build/Enforcement.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Enforcement
+          path: build/Enforcement.ipa
+          if-no-files-found: error
