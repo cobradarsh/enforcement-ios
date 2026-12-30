@@ -1,0 +1,34 @@
+name: Live check
+
+# Keeps one build machine for a while: it checks every new push to main (tools/live_step.sh of that push) and puts the
+# result on the branch log-<machine>. Started by hand; waiting for a new machine each time takes minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Build machine (macos-15-intel or xcode-27)
+        default: macos-15-intel
+      minutes:
+        description: How long to stay
+        default: "100"
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    name: ${{ inputs.runner }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest released Xcode on this machine
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ "${{ inputs.runner }}" = xcode-27 ] && [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
+          xcodebuild -version
+      - name: Check every push
+        env:
+          MACHINE: ${{ inputs.runner }}
+          MINUTES: ${{ inputs.minutes }}
+        run: bash tools/live.sh
