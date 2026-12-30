@@ -122,6 +122,8 @@ struct ReaderView: View {
     @State private var page: Int
     @State private var pages: [BookPage] = []
     @State private var bars = true
+    /// The bars were used, so they do not slide away by themselves.
+    @State private var touched = false
     @State private var picture = false
     @State private var looks = false
     @State private var contents = false
@@ -151,8 +153,8 @@ struct ReaderView: View {
                 if picture {
                     OriginalPages(book: b, folder: library.folder(id), page: $page, count: pages.count) { toggle() }
                 } else if turns {
-                    TurningPages(pages: pages, flows: !PageSource.has(b), style: style, quote: quote, quotePage: first, jump: jump, page: $page) { toggle() }
-                        .padding(.top, 34)
+                    TurningPages(pages: pages, flows: !PageSource.has(b), style: style, quote: quote, quotePage: first, jump: jump, covered: bars, page: $page) { toggle() }
+                        .padding(.top, 46)
                         .padding(.bottom, 26)
                 } else {
                     ScrollingPages(pages: pages, style: style, quote: quote, quotePage: first, jump: jump, page: $page) { toggle() }
@@ -169,6 +171,10 @@ struct ReaderView: View {
         .task {
             pages = await library.pages(id)
             if page > pages.count { page = max(1, pages.count) }
+            // As on a Kindle: a moment to see where the buttons are, then only the page.
+            guard turns, !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(nanoseconds: 2_200_000_000)
+            if !Task.isCancelled, turns, bars, !touched, !picture { toggle() }
         }
         .onChange(of: page) { p in library.update(id) { $0.lastPage = p } }
         .sheet(isPresented: $looks) { Themed { LooksSheet() } }
@@ -207,13 +213,14 @@ struct ReaderView: View {
     }
 
     private func icon(_ name: String, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: name).font(.system(size: 17, weight: .medium)).foregroundStyle(t.text).frame(width: 42, height: 42) }
+        Button { touched = true; action() } label: { Image(systemName: name).font(.system(size: 17, weight: .medium)).foregroundStyle(t.text).frame(width: 42, height: 42) }
             .accessibilityLabel(label)
     }
 
     private var bottom: some View {
         VStack(spacing: 6) {
             Slider(value: Binding(get: { Double(page) }, set: { page = Int($0.rounded()) }), in: 1...Double(max(2, pages.count))) { editing in
+                touched = true
                 if !editing { go(page) }
             }
             .tint(t.accent)
@@ -493,6 +500,8 @@ private struct TurningPages: UIViewRepresentable {
     let quote: String
     let quotePage: Int
     let jump: (page: Int, turn: Int)
+    /// The bars lie over the first and last lines.
+    let covered: Bool
     @Binding var page: Int
     let tap: () -> Void
 
@@ -501,6 +510,7 @@ private struct TurningPages: UIViewRepresentable {
     func updateUIView(_ v: TurnView, context: Context) {
         v.tell = { p in if p != page { DispatchQueue.main.async { page = p } } }
         v.middle = tap
+        v.covered = covered
         v.show(pages: pages, flows: flows, style: style, quote: quote, quotePage: quotePage, jump: jump.page, turn: jump.turn)
     }
 }
@@ -508,6 +518,8 @@ private struct TurningPages: UIViewRepresentable {
 private final class TurnView: UIView {
     var tell: (Int) -> Void = { _ in }
     var middle: () -> Void = {}
+    /// Lines are hidden under the bars: a tap or a swipe takes the bars away first, so that no line is missed.
+    var covered = false
     private let canvas = PageCanvas()
     private var pages: [BookPage] = []
     private var flows = false
@@ -640,10 +652,10 @@ private final class TurnView: UIView {
 
     @objc private func tapped(_ g: UITapGestureRecognizer) {
         let x = g.location(in: self).x / max(1, bounds.width), y = g.location(in: self).y / max(1, bounds.height)
-        if y < 0.14 || (x > 0.34 && x < 0.62) { middle() } else { move(x >= 0.62 ? 1 : -1) }
+        if covered || y < 0.14 || (x > 0.34 && x < 0.62) { middle() } else { move(x >= 0.62 ? 1 : -1) }
     }
 
-    @objc private func swiped(_ g: UISwipeGestureRecognizer) { move(g.direction == .left ? 1 : -1) }
+    @objc private func swiped(_ g: UISwipeGestureRecognizer) { if covered { middle() } else { move(g.direction == .left ? 1 : -1) } }
 
     override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
         move(direction == .left || direction == .next || direction == .down ? 1 : -1)

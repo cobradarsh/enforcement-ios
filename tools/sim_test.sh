@@ -163,7 +163,7 @@ if part screens; then
     diag "sheet?name=remind"; shot 27-remind 2; diag dismiss 1
     diag "tab?name=enforce"; shot 28-enforce
     diag "open?kind=reader&index=0&page=2&quote=$(enc 'Count to five before you answer any offer, and let the first breath belong to them.')"; shot 30-reader-quote 2.5; diag dismiss 1
-    diag "turn?how=turn"; diag "open?kind=reader&index=0&page=6"; shot 31-reader-turn 2.5; diag dismiss 1; diag "turn?how="
+    diag "turn?how=turn"; diag "open?kind=reader&index=0&page=6"; shot 31-reader-turn 1; shot 31b-reader-alone 3.5; diag dismiss 1; diag "turn?how="
     diag "sheet?name=looks"; shot 32-looks 2; diag dismiss 1
     diag "open?kind=test&index=0"; shot 33-test 2; diag dismiss 1
     diag "tab?name=me"; shot 34-me; diag "scroll?to=models"; shot 35-me-models; diag "scroll?to=move"; shot 36-me-move
@@ -178,7 +178,7 @@ if part themes; then
         diag "theme?id=$th" 1
         diag "tab?name=library"; shot "40-$th-library" 1.5
         diag "open?kind=book&index=0"; shot "41-$th-book" 1.5
-        diag "open?kind=reader&index=0&page=3"; shot "42-$th-reader" 2; diag dismiss 1
+        diag "open?kind=reader&index=0&page=3"; shot "42-$th-reader" "$([ "$th" = kindle ] && echo 4.5 || echo 2)"; diag dismiss 1
     done
     diag "theme?id=kindle"; diag "open?kind=retention&index=0"; shot 43-kindle-retention 2.5
     diag "theme?id=oled"; diag "open?kind=situation&index=0"; shot 44-oled-plan 2; diag icons; shot 45-oled-icons 2; diag close 1
