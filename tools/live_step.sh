@@ -48,8 +48,6 @@ if [ "$IPA" = 1 ]; then
     publish ipa || true
 fi
 [ "$PARTS" = ipa ] && PARTS=screens,themes
-# The last version whose "Open" did nothing on the iPhone 18: does the test see that?
-[ "$PARTS" = picker ] && export ENFORCEMENT_BEFORE=5980025
 
 small() { # new pictures, small, into out/shots
     mkdir -p out/shots
