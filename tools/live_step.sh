@@ -24,7 +24,14 @@ fi
 
 # Which machines also build the installable files, before the slow simulator checks.
 case "$MACHINE" in *-ipa | macos-15-intel | xcode-27*) IPA=1 ;; *) IPA=0 ;; esac
-if [ "$IPA" = 1 ] || [[ ",${PARTS:-}," == *",ipa,"* ]]; then
+# Not again when nothing that goes into the file has changed since the last one.
+BUILT="${RUNNER_TEMP:-/tmp}/built-commit"
+[ "$MACHINE" = arm-ipa ] && [ ! -f "$BUILT" ] && echo 7986b2ee2abb7d767b715f6b3c7fc681c60baac7 > "$BUILT"
+if [ -f "$BUILT" ] && git diff --quiet "$(cat "$BUILT")" HEAD -- App build.sh tools/libs.sh; then
+    IPA=0
+    echo "installable files: those of $(cat "$BUILT") are still right"
+fi
+if [ "$IPA" = 1 ]; then
     echo "== installable files"
     ls -d /Applications/Xcode*.app
     if [ "${MACHINE%%-*}" = xcode ]; then
@@ -36,10 +43,11 @@ if [ "$IPA" = 1 ] || [[ ",${PARTS:-}," == *",ipa,"* ]]; then
         echo "trollstore: exit $?"
         cp build/Enforcement.ipa out/ 2>/dev/null
     fi
+    ls out/*.ipa > /dev/null 2>&1 && git rev-parse HEAD > "$BUILT"
     shasum -a 256 out/*.ipa
     publish ipa || true
-    [ "$PARTS" = ipa ] && exit 0
 fi
+[ "$PARTS" = ipa ] && PARTS=screens,themes
 
 small() { # new pictures, small, into out/shots
     mkdir -p out/shots
