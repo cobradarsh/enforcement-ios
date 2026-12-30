@@ -94,11 +94,17 @@ struct UploadCard: View {
             guard !items.isEmpty else { return }
             loading = true
             Task {
-                var data: [Data] = []
-                for i in items { if let d = try? await i.loadTransferable(type: Data.self) { data.append(d) } }
+                let dir = Paths.scratch("photos")
+                var files: [URL] = []
+                for (n, i) in items.enumerated() {
+                    guard let d = try? await i.loadTransferable(type: Data.self) else { continue }
+                    let u = dir.appendingPathComponent(String(format: "%04d.jpg", n + 1))
+                    if (try? d.write(to: u)) != nil { files.append(u) }
+                }
                 picked = []
                 loading = false
-                if let id = library.add(pictures: data) { router.added([id]) } else { library.say("The pictures could not be read.") }
+                if let id = library.add(pictureFiles: files) { router.added([id]) } else { library.say("The pictures could not be read.") }
+                try? FileManager.default.removeItem(at: dir)
             }
         }
         .fullScreenCover(isPresented: $camera) {

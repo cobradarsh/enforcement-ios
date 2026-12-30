@@ -214,13 +214,25 @@ final class Library: ObservableObject {
         return b.id
     }
 
-    private func add(pictureFiles: [URL]) -> String? {
+    /// Pictures in files, by their names. They are copied one by one: hundreds of photos would not fit in memory.
+    func add(pictureFiles: [URL]) -> String? {
         let sorted = pictureFiles.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
-        return add(pictures: sorted.compactMap { u in
+        var b = Book(title: "", format: .pictures, file: "pictures/0001.jpg")
+        let dir = folder(b.id).appendingPathComponent("pictures", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var n = 0
+        for u in sorted {
             let open = u.startAccessingSecurityScopedResource()
             defer { if open { u.stopAccessingSecurityScopedResource() } }
-            return try? Data(contentsOf: u)
-        })
+            if (try? FileManager.default.copyItem(at: u, to: dir.appendingPathComponent(String(format: "%04d.jpg", n + 1)))) != nil { n += 1 }
+        }
+        guard n > 0 else {
+            try? FileManager.default.removeItem(at: folder(b.id))
+            return nil
+        }
+        b.title = Self.pictureTitle(n)
+        begin(b)
+        return b.id
     }
 
     nonisolated static func pictureTitle(_ n: Int) -> String {

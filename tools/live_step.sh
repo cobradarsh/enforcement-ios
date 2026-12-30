@@ -14,7 +14,9 @@ echo "types: exit $CODE, $(grep -c 'error:' out/types.txt) errors, $(grep -c 'wa
 publish types || true
 [ "$CODE" = 0 ] || exit 1
 
-if [[ ",${PARTS:-}," == *",ipa,"* ]]; then
+# Which machines also build the installable files, before the slow simulator checks.
+case "$MACHINE" in *-ipa | macos-15-intel | xcode-27*) IPA=1 ;; *) IPA=0 ;; esac
+if [ "$IPA" = 1 ] || [[ ",${PARTS:-}," == *",ipa,"* ]]; then
     echo "== installable files"
     ls -d /Applications/Xcode*.app
     if [ "${MACHINE%%-*}" = xcode ]; then
