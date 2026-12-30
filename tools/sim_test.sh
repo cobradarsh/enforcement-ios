@@ -132,51 +132,6 @@ mark() { MARK="$(loglines)"; }
 waitlog() { local i; for i in $(seq 1 "${2:-120}"); do tail -n "+$((MARK + 1))" "$LOG" 2>/dev/null | grep -qE "$1" && return 0; sleep 0.5; done; echo "NEVER LOGGED: $1"; return 1; }
 expect() { tail -n "+$((MARK + 1))" "$LOG" | grep -E "$1" | tail -1 | sed 's/^/   ok: /' | grep . || echo "NOT FOUND: $1"; }
 
-if part picker; then
-    # With a shared certificate the app ID in the signature is not the app's own, and the Files service minds.
-    cat > "$OUT/other-id.plist" <<'PL'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict><key>application-identifier</key><string>ABCDE12345.com.example.another</string></dict></plist>
-PL
-    mkdir -p "$OUT/samples"
-    python3 tests/make_samples.py "$OUT/samples" > /dev/null
-    STORE="$(xcrun simctl get_app_container "$DEV" com.apple.DocumentsApp groups 2>/dev/null | awk -F'\t' '/FileProvider.LocalStorage/ {print $NF}')"
-    [ -d "$STORE" ] || echo "no folder On My iPhone: $(xcrun simctl get_app_container "$DEV" com.apple.DocumentsApp groups 2>&1 | head -5)"
-    mkdir -p "$STORE/File Provider Storage"
-    cp "$OUT/samples/harbour.epub" "$STORE/File Provider Storage/Tapped Book.epub"
-    upload() { # <which version>
-        echo "== upload with a finger: $1"
-        codesign --force --sign - --entitlements "$OUT/other-id.plist" --generate-entitlement-der --timestamp=none "$APP"
-        xcrun simctl terminate "$DEV" "$BID" 2>/dev/null
-        xcrun simctl uninstall "$DEV" "$BID"
-        xcrun simctl install "$DEV" "$APP"
-        launch
-        rm -rf "$OUT/ui.xcresult"
-        xcodebuild test -project tests/ui/UITests.xcodeproj -scheme UITests -destination "id=$DEV" -derivedDataPath "$OUT/ui" \
-            -resultBundlePath "$OUT/ui.xcresult" CODE_SIGNING_ALLOWED=NO > "$OUT/ui-$1.log" 2>&1
-        echo "upload, $1: exit $?"
-        grep -E "^ *STEP|error:|^ *no |Test Case.*(passed|failed)" "$OUT/ui-$1.log" | cut -c1-200 | head -20
-        xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-$1" > /dev/null 2>&1
-        python3 - "$OUT/ui-$1" "$SHOTS" "$1" <<'PY'
-import json, pathlib, re, shutil, sys
-src, shots, which = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
-listing = src / "manifest.json"
-for test in json.loads(listing.read_text()) if listing.exists() else []:
-    for a in test.get("attachments", []):
-        name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}.*$|\.\w+$", "", a.get("suggestedHumanReadableName", "picture"))
-        shutil.copy(src / a["exportedFileName"], shots / ("60-" + which + "-" + re.sub(r"[^A-Za-z0-9]+", "-", name) + ".png"))
-PY
-    }
-    upload now
-    if [ -n "${ENFORCEMENT_BEFORE:-}" ]; then
-        mkdir -p "$OUT/before"
-        git archive "$ENFORCEMENT_BEFORE" App | tar x -C "$OUT/before"
-        compile "$OUT/before"
-        upload before
-    fi
-fi
-
 if part screens; then
     echo "== an empty app"
     diag machine; diag secretcheck; diag keystate
@@ -300,6 +255,57 @@ if part requests; then
     echo "-- move between phones"
     mark; diag pack; waitlog "pack " 60; expect "pack "
     kill $MOCK 2>/dev/null
+fi
+
+if part picker; then
+    # Last, because it installs the app afresh. With a shared certificate the app ID in the signature is not the app's own, and the Files service minds.
+    cat > "$OUT/other-id.plist" <<'PL'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>application-identifier</key><string>ABCDE12345.com.example.another</string></dict></plist>
+PL
+    mkdir -p "$OUT/samples"
+    python3 tests/make_samples.py "$OUT/samples" > /dev/null
+    STORE="$(xcrun simctl get_app_container "$DEV" com.apple.DocumentsApp groups 2>/dev/null | awk -F'\t' '/FileProvider.LocalStorage/ {print $NF}')"
+    [ -d "$STORE" ] || echo "no folder On My iPhone: $(xcrun simctl get_app_container "$DEV" com.apple.DocumentsApp groups 2>&1 | head -5)"
+    mkdir -p "$STORE/File Provider Storage"
+    cp "$OUT/samples/harbour.epub" "$STORE/File Provider Storage/Tapped Book.epub"
+    upload() { # <which version>
+        echo "== upload with a finger: $1"
+        codesign --force --sign - --entitlements "$OUT/other-id.plist" --generate-entitlement-der --timestamp=none "$APP"
+        xcrun simctl terminate "$DEV" "$BID" 2>/dev/null
+        xcrun simctl uninstall "$DEV" "$BID"
+        xcrun simctl install "$DEV" "$APP"
+        DATA="$(xcrun simctl get_app_container "$DEV" "$BID" data)"
+        LOG="$DATA/Library/Caches/en-diag.log"
+        CMD="$DATA/Library/Caches/en-diag-cmd"
+        mkdir -p "$DATA/Library/Caches"
+        touch "$DATA/Library/Caches/en-diag"
+        launch
+        rm -rf "$OUT/ui.xcresult"
+        xcodebuild test -project tests/ui/UITests.xcodeproj -scheme UITests -destination "id=$DEV" -derivedDataPath "$OUT/ui" \
+            -resultBundlePath "$OUT/ui.xcresult" CODE_SIGNING_ALLOWED=NO > "$OUT/ui-$1.log" 2>&1
+        echo "upload, $1: exit $?"
+        grep -E "^ *STEP|error:|^ *no |Test Case.*(passed|failed)" "$OUT/ui-$1.log" | cut -c1-200 | head -20
+        grep -E "files|import" "$LOG" | cut -c22-220
+        xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-$1" > /dev/null 2>&1
+        python3 - "$OUT/ui-$1" "$SHOTS" "$1" <<'PY'
+import json, pathlib, re, shutil, sys
+src, shots, which = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3]
+listing = src / "manifest.json"
+for test in json.loads(listing.read_text()) if listing.exists() else []:
+    for a in test.get("attachments", []):
+        name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}.*$|\.\w+$", "", a.get("suggestedHumanReadableName", "picture"))
+        shutil.copy(src / a["exportedFileName"], shots / ("60-" + which + "-" + re.sub(r"[^A-Za-z0-9]+", "-", name) + ".png"))
+PY
+    }
+    upload now
+    if [ -n "${ENFORCEMENT_BEFORE:-}" ]; then
+        mkdir -p "$OUT/before"
+        git archive "$ENFORCEMENT_BEFORE" App | tar x -C "$OUT/before"
+        compile "$OUT/before"
+        upload before
+    fi
 fi
 
 diag machine
