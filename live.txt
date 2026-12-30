@@ -1,0 +1,4 @@
+commit 50c93e8e743a19bf7653caeac517756e7883bbf9
+== types (intel-a, iOS 16.0)
+error: compile command failed due to signal 9 (use -v to see invocation)
+types: exit 1, 1 errors, 2 warnings

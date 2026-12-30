@@ -1,0 +1,8 @@
+App/UI/Icons.swift:31:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[Glyph : GlyphArt]', consider removing it
+ 29 |     nonisolated static func of(_ glyph: Glyph) -> GlyphArt { table[glyph] ?? GlyphArt(back: "O 12 12 9", line: "=") }
+ 30 | 
+ 31 |     nonisolated(unsafe) private static let table: [Glyph: GlyphArt] = {
+    |     `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[Glyph : GlyphArt]', consider removing it
+ 32 |         var t: [Glyph: GlyphArt] = [:]
+ 33 |         for g in Glyph.allCases { t[g] = GlyphArt.draw(g) }
+error: compile command failed due to signal 9 (use -v to see invocation)
