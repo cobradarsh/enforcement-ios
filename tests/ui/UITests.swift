@@ -3,10 +3,7 @@ import XCTest
 /// Upload the way a finger does it: the menu, Apple's file chooser, a file, "Open". The app and the file "Tapped Book"
 /// (On My iPhone) are put there by tools/sim_test.sh; the pictures and the text of every step go to its output.
 final class UITests: XCTestCase {
-    private let app = XCUIApplication(bundleIdentifier: "com.cobradarsh.enforcement")
-
-    override func setUp() { continueAfterFailure = false }
-
+    @MainActor
     private func step(_ s: String) {
         print("STEP \(s)")
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -15,11 +12,10 @@ final class UITests: XCTestCase {
         add(a)
     }
 
-    private func named(_ text: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", text)).firstMatch
-    }
-
+    @MainActor
     func testUpload() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.cobradarsh.enforcement")
         app.activate()
         let upload = app.buttons["Upload a book or pictures"]
         XCTAssert(upload.waitForExistence(timeout: 20), "no Upload button")
@@ -34,8 +30,8 @@ final class UITests: XCTestCase {
         if !book.waitForExistence(timeout: 12) {
             step("2 chooser")
             for place in ["Browse", "On My iPhone"] {
-                let b = named(place)
-                if b.waitForExistence(timeout: 6), b.isHittable { b.tap() }
+                let there = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", place)).firstMatch
+                if there.waitForExistence(timeout: 6), there.isHittable { there.tap() }
                 if book.waitForExistence(timeout: 4) { break }
             }
         }
