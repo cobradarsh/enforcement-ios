@@ -1,0 +1,68 @@
+commit 5bfe89331f5e3401766f5f9a2d479316e9ba303d
+== types (xcode-27, iOS 27.0)
+types: exit 0, 0 errors, 36 warnings
+== installable files
+/Applications/Xcode_27.0.0.app
+/Applications/Xcode_27.0.app
+/Applications/Xcode_27.1.0.app
+/Applications/Xcode_27.1.app
+/Applications/Xcode_27.2.0.app
+/Applications/Xcode_27.2.app
+/Applications/Xcode_27.3_Release_Candidate.app
+/Applications/Xcode_27.3.0.app
+/Applications/Xcode_27.3.app
+/Applications/Xcode_27.app
+/Applications/Xcode.app
+stock: exit 0
+e61136fce82488d7cf5ebac581d446677ad6995ab938658da16cc1daef7cc119  out/Enforcement-stock.ipa
+== simulator: picker,only
+error: pack-objects died of signal 9
+error: pack-objects died of signal 9
+fatal: the remote end hung up unexpectedly
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+error: failed to push some refs to 'https://github.com/cobradarsh/enforcement-ios.git'
+tools/live_step.sh: line 73:  6827 Killed: 9               ENFORCEMENT_PART="${PARTS:-screens,themes}" bash tools/sim_test.sh > out/sim.txt 2>&1
+simulator: exit 137
+== build for the simulator (picker,only)
+build-sim/Enforcement.app: replacing existing signature
+== simulator device
+-- iOS 27.2 --
+    enforcement-check (644F6E39-B39D-4107-9F1F-257385263261) (Booted) 
+== demo library
+== upload with a finger
+testUpload: exit 0
+STEP 1 menu
+STEP 2 chooser
+STEP 3 book found
+STEP 4 chosen
+STEP 5 after Open
+Test Case '-[UITests.UITests testUpload]' passed (50.529 seconds).
+files chosen 1
+import done format=epub pages=16 words=4393 sections=4 ocr=0 counted=true cover=true
+== better books with a finger, against the stand-in
+testBetterBooks: exit 0
+STEP 6 before the tap
+STEP 7 after the tap
+Test Case '-[UITests.UITests testBetterBooks]' passed (7.648 seconds).
+   ok: 2026-12-30T16:50:31Z books suggested=3
+== the situation with another book: one from the library, one that is uploaded
+testAnotherBook: exit 0
+STEP 8 which book
+STEP 8b which book, a second later
+STEP 9 before the start
+STEP 10 its own plan
+Test Case '-[UITests.UITests testAnotherBook]' passed (22.067 seconds).
+   ok: 2026-12-30T16:51:47Z job done steps=["read", "report", "plan", "retention", "draw"] parts=1 cost=0.1544 seconds=13
+   ok: 2026-12-30T16:51:47Z state demo=true books=3 ready=3 pages=[25, 9, 9] formats=["epub", "pdf", "pdf"] reports=2 concepts=[6, 7, 0] retention=[6, 7, 0] drawn=[2, 7, 0] situations=5 rounds=[1, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=situations spend=0.0000
+testAnotherUpload: exit 0
+STEP 11 upload on the sheet
+STEP 3 book found
+STEP 4 chosen
+STEP 12 the plan for the new book
+Test Case '-[UITests.UITests testAnotherUpload]' passed (82.123 seconds).
+tools/sim_test.sh: line 281: 24332 Killed: 9               xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-shots" > /dev/null 2>&1
+   ok: 2026-12-30T16:53:58Z situation carried to new books 1
+   ok: 2026-12-30T16:56:19Z state demo=true books=4 ready=4 pages=[16, 25, 9, 9] formats=["epub", "epub", "pdf", "pdf"] reports=2 concepts=[0, 6, 7, 0] retention=[0, 6, 7, 0] drawn=[0, 2, 7, 0] situations=6 rounds=[0, 1, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=library spend=0.0000
+tools/sim_test.sh: line 323: 17734 Killed: 9               python3 tests/mock_api.py "$PORT" > "$OUT/mock-finger.log" 2>&1
+finished (0) 16:57:30

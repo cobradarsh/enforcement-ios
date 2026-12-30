@@ -1,0 +1,41 @@
+== build for the simulator (picker,only)
+build-sim/Enforcement.app: replacing existing signature
+== simulator device
+-- iOS 27.2 --
+    enforcement-check (644F6E39-B39D-4107-9F1F-257385263261) (Booted) 
+== demo library
+== upload with a finger
+testUpload: exit 0
+STEP 1 menu
+STEP 2 chooser
+STEP 3 book found
+STEP 4 chosen
+STEP 5 after Open
+Test Case '-[UITests.UITests testUpload]' passed (50.529 seconds).
+files chosen 1
+import done format=epub pages=16 words=4393 sections=4 ocr=0 counted=true cover=true
+== better books with a finger, against the stand-in
+testBetterBooks: exit 0
+STEP 6 before the tap
+STEP 7 after the tap
+Test Case '-[UITests.UITests testBetterBooks]' passed (7.648 seconds).
+   ok: 2026-12-30T16:50:31Z books suggested=3
+== the situation with another book: one from the library, one that is uploaded
+testAnotherBook: exit 0
+STEP 8 which book
+STEP 8b which book, a second later
+STEP 9 before the start
+STEP 10 its own plan
+Test Case '-[UITests.UITests testAnotherBook]' passed (22.067 seconds).
+   ok: 2026-12-30T16:51:47Z job done steps=["read", "report", "plan", "retention", "draw"] parts=1 cost=0.1544 seconds=13
+   ok: 2026-12-30T16:51:47Z state demo=true books=3 ready=3 pages=[25, 9, 9] formats=["epub", "pdf", "pdf"] reports=2 concepts=[6, 7, 0] retention=[6, 7, 0] drawn=[2, 7, 0] situations=5 rounds=[1, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=situations spend=0.0000
+testAnotherUpload: exit 0
+STEP 11 upload on the sheet
+STEP 3 book found
+STEP 4 chosen
+STEP 12 the plan for the new book
+Test Case '-[UITests.UITests testAnotherUpload]' passed (82.123 seconds).
+tools/sim_test.sh: line 281: 24332 Killed: 9               xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-shots" > /dev/null 2>&1
+   ok: 2026-12-30T16:53:58Z situation carried to new books 1
+   ok: 2026-12-30T16:56:19Z state demo=true books=4 ready=4 pages=[16, 25, 9, 9] formats=["epub", "epub", "pdf", "pdf"] reports=2 concepts=[0, 6, 7, 0] retention=[0, 6, 7, 0] drawn=[0, 2, 7, 0] situations=6 rounds=[0, 1, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=library spend=0.0000
+tools/sim_test.sh: line 323: 17734 Killed: 9               python3 tests/mock_api.py "$PORT" > "$OUT/mock-finger.log" 2>&1

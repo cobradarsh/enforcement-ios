@@ -1,0 +1,246 @@
+== native libraries (DjVu, CHM)
+native libraries for arm64-apple-ios27.0
+-rw-r--r--  1 runner  staff  2662152 Dec 30 16:37 build-libs/iphoneos-arm64/libbooknative.a
+== swift swift-driver version: 1.168.6 <unknown>:0: warning: using sysroot for 'iOS 27.3' but targeting 'arm64-apple-macosx27.0.0', stock, iOS 27.0 and later
+   App/Background.swift
+   App/Books/Archive.swift
+   App/Books/Chm.swift
+   App/Books/Djvu.swift
+   App/Books/Importer.swift
+   App/Books/Ocr.swift
+   App/Books/OfficeWeb.swift
+   App/Books/PageSource.swift
+   App/Core/Answers.swift
+   App/Core/Books/BookReader.swift
+   App/Core/Books/BookText.swift
+   App/Core/Books/BookTypes.swift
+   App/Core/Books/Bytes.swift
+   App/Core/Books/Epub.swift
+   App/Core/Books/Fb2.swift
+   App/Core/Books/Markup.swift
+   App/Core/Books/Mobi.swift
+   App/Core/Books/Office.swift
+   App/Core/Books/PlainText.swift
+   App/Core/Books/Reflow.swift
+   App/Core/Books/Rtf.swift
+   App/Core/Books/WebPage.swift
+   App/Core/Books/Zip.swift
+   App/Core/Claude.swift
+   App/Core/Estimate.swift
+   App/Core/Models.swift
+   App/Core/Palette.swift
+   App/Core/Prompts.swift
+   App/Core/Reading.swift
+   App/Core/Recall.swift
+   App/Core/Score.swift
+   App/Core/Util.swift
+   App/Demo.swift
+   App/Diag.swift
+   App/EnforcementApp.swift
+   App/Engine.swift
+   App/Library.swift
+   App/Lock.swift
+   App/Platform.swift
+   App/Reminders.swift
+   App/Transfer.swift
+   App/UI/IconGallery.swift
+   App/UI/Icons.swift
+   App/UI/Theme.swift
+   App/Views/AskView.swift
+   App/Views/BookView.swift
+   App/Views/EnforceView.swift
+   App/Views/FilePicker.swift
+   App/Views/LibraryView.swift
+   App/Views/MeView.swift
+   App/Views/PlanView.swift
+   App/Views/ReaderView.swift
+   App/Views/RetentionView.swift
+   App/Views/RunSheet.swift
+   App/Views/SituationsView.swift
+App/Diag.swift:326:166: warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [#DeprecatedDeclaration]
+324 |             log("toast")
+325 |         case "machine":
+326 |             log("machine cores=\(ProcessInfo.processInfo.activeProcessorCount) memory=\(ProcessInfo.processInfo.physicalMemory / 1_048_576) MB screen=\(Int(UIScreen.main.nativeBounds.width))x\(Int(UIScreen.main.nativeBounds.height)) @\(Int(UIScreen.main.scale))x footprint=\(footprintMB()) MB")
+    |                                                                                                                                                                      `- warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [#DeprecatedDeclaration]
+327 |         case "snapshot":
+328 |             snapshot(a["name"] ?? "snap")
+
+App/Diag.swift:326:207: warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [#DeprecatedDeclaration]
+324 |             log("toast")
+325 |         case "machine":
+326 |             log("machine cores=\(ProcessInfo.processInfo.activeProcessorCount) memory=\(ProcessInfo.processInfo.physicalMemory / 1_048_576) MB screen=\(Int(UIScreen.main.nativeBounds.width))x\(Int(UIScreen.main.nativeBounds.height)) @\(Int(UIScreen.main.scale))x footprint=\(footprintMB()) MB")
+    |                                                                                                                                                                                                               `- warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [#DeprecatedDeclaration]
+327 |         case "snapshot":
+328 |             snapshot(a["name"] ?? "snap")
+
+App/Diag.swift:326:250: warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [#DeprecatedDeclaration]
+324 |             log("toast")
+325 |         case "machine":
+326 |             log("machine cores=\(ProcessInfo.processInfo.activeProcessorCount) memory=\(ProcessInfo.processInfo.physicalMemory / 1_048_576) MB screen=\(Int(UIScreen.main.nativeBounds.width))x\(Int(UIScreen.main.nativeBounds.height)) @\(Int(UIScreen.main.scale))x footprint=\(footprintMB()) MB")
+    |                                                                                                                                                                                                                                                          `- warning: 'main' was deprecated in iOS 26.0: Use a UIScreen instance found through context instead (i.e, view.window.windowScene.screen), or for properties like UIScreen.scale with trait equivalents, use a traitCollection found through context. [#DeprecatedDeclaration]
+327 |         case "snapshot":
+328 |             snapshot(a["name"] ?? "snap")
+
+App/EnforcementApp.swift:20:18: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 18 |             Themed { RootView() }
+ 19 |                 .onOpenURL { url in Router.shared.open(url) }
+ 20 |                 .onChange(of: phase) { p in
+    |                  `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 21 |                     if Diag.enabled { Diag.log("phase \(p == .active ? "active" : p == .inactive ? "inactive" : "background") footprint=\(Diag.footprintMB()) MB") }
+ 22 |                     Lock.shared.phase(p)
+
+App/EnforcementApp.swift:390:17: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+388 | 
+389 |     func body(content: Content) -> some View {
+390 |         content.onChange(of: router.scrollTarget) { to in
+    |                 `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+391 |             if let to { proxy.scrollTo(to, anchor: .top) }
+392 |         }
+
+App/Reminders.swift:79:28: warning: capture of 'chosen' with non-Sendable type '[UNNotificationRequest]' in a '@Sendable' closure [#SendableClosureCaptures]
+ 77 |         let chosen = plan.sorted { $0.0 < $1.0 }.prefix(60).map { $0.1 }
+ 78 |         center.getPendingNotificationRequests { old in
+ 79 |             let keep = Set(chosen.map { $0.identifier })
+    |                            `- warning: capture of 'chosen' with non-Sendable type '[UNNotificationRequest]' in a '@Sendable' closure [#SendableClosureCaptures]
+ 80 |             let gone = old.map { $0.identifier }.filter { !keep.contains($0) && !$0.hasPrefix("later.") }
+ 81 |             center.removePendingNotificationRequests(withIdentifiers: gone)
+
+/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.3.sdk/System/Library/Frameworks/UserNotifications.framework/Headers/UNNotificationRequest.h:16:12: note: class 'UNNotificationRequest' does not conform to the 'Sendable' protocol
+14 | 
+15 | API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0))
+16 | @interface UNNotificationRequest : NSObject <NSCopying, NSSecureCoding>
+   |            `- note: class 'UNNotificationRequest' does not conform to the 'Sendable' protocol
+17 | 
+18 | // The unique identifier for this notification request. It can be used to replace or remove a pending notification request or a delivered notification.
+
+App/Reminders.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications' [#AddPreconcurrencyImport]
+  1 | import Foundation
+  2 | import UIKit
+  3 | import UserNotifications
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'UserNotifications' [#AddPreconcurrencyImport]
+  4 | 
+  5 | /// The app's notifications: a move when its time has come, "Did you do it?" afterwards, recall sessions, and word when
+
+App/Reminders.swift:135:30: warning: 'applicationIconBadgeNumber' was deprecated in iOS 17.0: Use -[UNUserNotificationCenter setBadgeCount:withCompletionHandler:] instead. [#DeprecatedDeclaration]
+133 |     static func clearBadge() {
+134 |         center.removeAllDeliveredNotifications()
+135 |         UIApplication.shared.applicationIconBadgeNumber = 0
+    |                              `- warning: 'applicationIconBadgeNumber' was deprecated in iOS 17.0: Use -[UNUserNotificationCenter setBadgeCount:withCompletionHandler:] instead. [#DeprecatedDeclaration]
+136 |     }
+137 | }
+
+App/UI/Icons.swift:31:5: warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[Glyph : GlyphArt]', consider removing it
+ 29 |     nonisolated static func of(_ glyph: Glyph) -> GlyphArt { table[glyph] ?? GlyphArt(back: "O 12 12 9", line: "=") }
+ 30 | 
+ 31 |     nonisolated(unsafe) private static let table: [Glyph: GlyphArt] = {
+    |     `- warning: 'nonisolated(unsafe)' is unnecessary for a constant with 'Sendable' type '[Glyph : GlyphArt]', consider removing it
+ 32 |         var t: [Glyph: GlyphArt] = [:]
+ 33 |         for g in Glyph.allCases { t[g] = GlyphArt.draw(g) }
+
+App/Views/AskView.swift:39:18: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 37 |                 }
+ 38 |                 .scrollDismissesKeyboard(.interactively)
+ 39 |                 .onChange(of: chat.count) { _ in withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
+    |                  `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 40 |                 .onChange(of: live?.text.count ?? 0) { n in if n % 6 == 0 { proxy.scrollTo("end", anchor: .bottom) } }
+ 41 |                 .task { proxy.scrollTo("end", anchor: .bottom) }
+
+App/Views/AskView.swift:40:18: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 38 |                 .scrollDismissesKeyboard(.interactively)
+ 39 |                 .onChange(of: chat.count) { _ in withAnimation { proxy.scrollTo("end", anchor: .bottom) } }
+ 40 |                 .onChange(of: live?.text.count ?? 0) { n in if n % 6 == 0 { proxy.scrollTo("end", anchor: .bottom) } }
+    |                  `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 41 |                 .task { proxy.scrollTo("end", anchor: .bottom) }
+ 42 |             }
+
+App/Views/EnforceView.swift:25:17: warning: cannot use generic class 'Autoconnect' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+ 23 |     @State private var now = Date()
+ 24 |     @State private var allowed = true
+ 25 |     private let clock = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+    |                 `- warning: cannot use generic class 'Autoconnect' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+ 26 | 
+ 27 |     var body: some View {
+
+Combine.Publishers.Autoconnect:2:14: note: generic class declared here
+ 1 | enum Publishers {
+ 2 | public class Autoconnect<Upstream> : Publisher where Upstream : ConnectablePublisher {
+   |              `- note: generic class declared here
+ 3 |     public typealias Output = Upstream.Output
+ 4 |     public typealias Failure = Upstream.Failure
+
+App/Views/EnforceView.swift:25:17: warning: cannot use enum 'Publishers' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+ 23 |     @State private var now = Date()
+ 24 |     @State private var allowed = true
+ 25 |     private let clock = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+    |                 `- warning: cannot use enum 'Publishers' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+ 26 | 
+ 27 |     var body: some View {
+
+Combine.Publishers:2:13: note: enum declared here
+1 | @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+2 | public enum Publishers {
+  |             `- note: enum declared here
+3 | }
+
+App/Views/LibraryView.swift:87:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 85 |         .accessibilityLabel("Upload a book or pictures")
+ 86 |         .photosPicker(isPresented: $photos, selection: $picked, maxSelectionCount: 300, selectionBehavior: .ordered, matching: .images)
+ 87 |         .onChange(of: picked) { items in
+    |          `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+ 88 |             guard !items.isEmpty else { return }
+ 89 |             loading = true
+
+App/Views/ReaderView.swift:179:10: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+177 |             if !Task.isCancelled, turns, bars, !touched, !picture { toggle() }
+178 |         }
+179 |         .onChange(of: page) { p in library.update(id) { $0.lastPage = p } }
+    |          `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+180 |         .sheet(isPresented: $looks) { Themed { LooksSheet() } }
+181 |         .sheet(isPresented: $contents) {
+
+App/Views/ReaderView.swift:314:53: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+312 |             .background(GeometryReader { g in
+313 |                 let top = g.frame(in: .global).minY + 54
+314 |                 Color.clear.onAppear { line = top }.onChange(of: top) { line = $0 }
+    |                                                     `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+315 |             })
+316 |             .onAppear { if jump.page > 1 { reach(jump.page, proxy) } }
+
+App/Views/ReaderView.swift:317:14: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+315 |             })
+316 |             .onAppear { if jump.page > 1 { reach(jump.page, proxy) } }
+317 |             .onChange(of: jump.turn) { _ in reach(jump.page, proxy) }
+    |              `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+318 |         }
+319 |     }
+
+App/Views/ReaderView.swift:346:18: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+344 |             Color.clear
+345 |                 .onAppear { tell(gone) }
+346 |                 .onChange(of: gone) { tell($0) }
+    |                  `- warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead. [#DeprecatedDeclaration]
+347 |                 .onDisappear { tell(nil) }
+348 |         }
+
+[#AddPreconcurrencyImport]: <https://docs.swift.org/compiler/documentation/diagnostics/add-preconcurrency-import>
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+== asset catalog
+/* com.apple.actool.compilation-results */
+/Users/runner/work/enforcement-ios/enforcement-ios/build/Payload/Enforcement.app/AppIcon60x60@2x.png
+/Users/runner/work/enforcement-ios/enforcement-ios/build/Payload/Enforcement.app/AppIcon76x76@2x~ipad.png
+/Users/runner/work/enforcement-ios/enforcement-ios/build/Payload/Enforcement.app/Assets.car
+/Users/runner/work/enforcement-ios/enforcement-ios/build/assets-info.plist
+
+== Info.plist
+build/Payload/Enforcement.app/Info.plist: OK
+== strip (a phone needs no symbol names)
+stripped: 7895648 -> 4160640 bytes
+== sign ad hoc, with no entitlements: the certificate signer adds its own
+== package
+total 6992
+drwxr-xr-x   5 runner  staff      160 Dec 30 16:39 .
+drwxr-xr-x  16 runner  staff      512 Dec 30 16:37 ..
+-rw-r--r--   1 runner  staff      713 Dec 30 16:39 assets-info.plist
+-rw-r--r--   1 runner  staff  3574055 Dec 30 16:39 Enforcement-stock.ipa
+drwxr-xr-x   3 runner  staff       96 Dec 30 16:37 Payload
