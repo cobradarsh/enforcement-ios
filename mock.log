@@ -1,0 +1,94 @@
+mock: "GET /health HTTP/1.1" 200 -
+mock: "GET /v1/models?limit=1 HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task plan, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task retention, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task draw, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task review, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task plan, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task books, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task search, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task read, 3 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task answer, 5 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 429 This request would exceed your organization's rate limit
+mock: "POST /v1/messages HTTP/1.1" 429 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 401 Invalid bearer token
+mock: "POST /v1/messages HTTP/1.1" 401 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 529 Overloaded
+mock: "POST /v1/messages HTTP/1.1" 529 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 400 fallbacks: Extra inputs are not permitted
+mock: "POST /v1/messages HTTP/1.1" 400 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 400 fallbacks: Extra inputs are not permitted
+mock: "POST /v1/messages HTTP/1.1" 400 -
+mock: task report, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 400 Unexpected value(s) `thinking-display-titles-2026-12-01` for the `anthropic-beta` header.
+mock: "POST /v1/messages HTTP/1.1" 400 -
+mock: task part, 1 messages, claude-opus-5-6, thinking -
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 400 Unexpected value(s) `thinking-display-titles-2026-12-01` for the `anthropic-beta` header.
+mock: "POST /v1/messages HTTP/1.1" 400 -
+mock: task report, 1 messages, claude-opus-5-6, thinking -
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: 401 invalid x-api-key
+mock: "POST /v1/messages HTTP/1.1" 401 -
+mock: 401 invalid x-api-key
+mock: "POST /v1/messages HTTP/1.1" 401 -
+mock: "POST /v1/messages HTTP/1.1" 200 -
+mock: task part, 1 messages, claude-opus-5-6, thinking titles
+mock: "POST /v1/messages HTTP/1.1" 200 -

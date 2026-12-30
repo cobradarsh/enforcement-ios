@@ -1,0 +1,80 @@
+== build for the simulator (requests,picker)
+== simulator device
+-- iOS 18.5 --
+    enforcement-check (423842DF-4063-439C-A2D4-7305C36C2BC6) (Booted) 
+== demo library
+== the request paths, against the stand-in
+   ok: 2026-12-30T15:39:49Z checkkey: Anthropic accepted the key.
+-- a whole analysis with a situation and the pictures
+   ok: 2026-12-30T15:39:59Z job done steps=["read", "report", "plan", "retention", "draw"] parts=1 cost=0.1544 seconds=8
+   ok: 2026-12-30T15:39:59Z book 1 format=pdf ready=true pages=9 words=836 tokens=1170 sections=1 ocr=0 counted=false cover=true parts=1 chapters=1 concepts=7 quotes=7/7 pictures=7 drawn=7 chat=0
+   ok: 2026-12-30T15:40:00Z plan 0 rounds=1 moves=4 checked=2 timed=3 avoid=1 cue=2 fit=4 review=false missing=1 others=0
+-- what happened
+   ok: 2026-12-30T15:40:13Z job done steps=["review"] parts=0 cost=0.0140 seconds=1
+   ok: 2026-12-30T15:40:13Z plan 0 rounds=2 moves=4 checked=2 timed=3 avoid=1 cue=2 fit=4 review=true missing=1 others=0
+-- the wrong book: three better ones, with the plan and for a plan that has none
+   ok: 2026-12-30T15:40:20Z job done steps=["read", "report", "plan"] parts=1 cost=0.0421 seconds=5
+   ok: 2026-12-30T15:40:20Z plan 0 rounds=1 moves=4 checked=2 timed=3 avoid=1 cue=2 fit=1 review=false missing=1 others=3
+   ok: 2026-12-30T15:40:27Z books suggested=3
+   ok: 2026-12-30T15:40:28Z plan 5 rounds=1 moves=1 checked=1 timed=1 avoid=0 cue=4 fit=1 review=false missing=0 others=3
+-- a question
+   ok: 2026-12-30T15:40:32Z asked: characters=201 pages looked at=2 cited=2
+-- servers that push back
+ramp: job done steps=["read", "report"] parts=1 cost=0.0281 seconds=6
+keyheader: job done steps=["read", "report"] parts=1 cost=0.0281 seconds=3
+busy: job done steps=["read", "report"] parts=1 cost=0.0281 seconds=7
+misfit: job done steps=["read", "report"] parts=1 cost=0.0562 seconds=6
+streamerror: job done steps=["read", "report"] parts=1 cost=0.0321 seconds=6
+nofallback: job done steps=["read", "report"] parts=1 cost=0.0281 seconds=3
+notitles: job done steps=["read", "report"] parts=1 cost=0.0281 seconds=3
+-- a refused key, a refusal, an answer cut off
+bad: job failed: http(401, "invalid x-api-key")
+refuse: job failed: refused
+cutoff: job failed: cutOff
+-- move between phones
+   ok: 2026-12-30T15:41:42Z pack 277 KB, unpacked books=3 situations=6
+tools/sim_test.sh: line 323: 84383 Terminated: 15          python3 tests/mock_api.py "$PORT" > "$OUT/mock.log" 2>&1
+== upload with a finger
+testUpload: exit 0
+STEP 1 menu
+STEP 3 book found
+STEP 4 chosen
+STEP 5 after Open
+Test Case '-[UITests.UITests testUpload]' passed (36.329 seconds).
+files chosen 1
+import done format=epub pages=16 words=4393 sections=4 ocr=0 counted=true cover=true
+== better books with a finger, against the stand-in
+testBetterBooks: exit 0
+STEP 6 before the tap
+STEP 7 after the tap
+Test Case '-[UITests.UITests testBetterBooks]' passed (7.234 seconds).
+   ok: 2026-12-30T15:43:19Z books suggested=3
+== the situation with another book: one from the library, one that is uploaded
+testAnotherBook: exit 0
+STEP 8 which book
+STEP 9 before the start
+STEP 10 its own plan
+Test Case '-[UITests.UITests testAnotherBook]' passed (20.705 seconds).
+NOT FOUND: job done|job failed
+   ok: 2026-12-30T15:43:56Z state demo=true books=3 ready=3 pages=[25, 9, 9] formats=["epub", "pdf", "pdf"] reports=2 concepts=[6, 7, 0] retention=[6, 7, 0] drawn=[2, 5, 0] situations=5 rounds=[1, 1, 2, 1, 1] reminders=3 on=3 jobs=["running:draw:1/1"] importing=0 key=false theme=night tab=situations spend=0.0000
+testAnotherUpload: exit 0
+STEP 11 upload on the sheet
+STEP 3 book found
+STEP 4 chosen
+STEP 12 the plan for the new book
+Test Case '-[UITests.UITests testAnotherUpload]' passed (31.621 seconds).
+   ok: 2026-12-30T15:44:37Z situation carried to new books 1
+   ok: 2026-12-30T15:44:42Z state demo=true books=4 ready=4 pages=[16, 25, 9, 9] formats=["epub", "epub", "pdf", "pdf"] reports=2 concepts=[0, 6, 7, 0] retention=[0, 6, 7, 0] drawn=[0, 2, 7, 0] situations=6 rounds=[0, 1, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=library spend=0.0000
+testAnotherPhoto: exit 0
+STEP 11 upload on the sheet
+STEP 13 photos
+STEP photos: ["Screenshot, December 30, 3:44 PM", "Screenshot, December 30, 3:23 PM", "Photo, March 30, 2018, 7:14 PM", "Photo, August 08, 2012, 9:55 PM", "Photo, August 08, 2012, 9:29 PM", "Photo, Au
+STEP 14 photo chosen
+STEP 15 the plan for the photo
+Test Case '-[UITests.UITests testAnotherPhoto]' passed (86.693 seconds).
+   ok: 2026-12-30T15:45:50Z situation carried to new books 1
+   ok: 2026-12-30T15:46:29Z import done format=pictures pages=1 words=154 sections=1 ocr=1 counted=false cover=true
+   ok: 2026-12-30T15:46:34Z state demo=true books=4 ready=4 pages=[1, 25, 9, 9] formats=["pictures", "epub", "pdf", "pdf"] reports=1 concepts=[0, 6, 0, 0] retention=[0, 6, 0, 0] drawn=[0, 2, 0, 0] situations=5 rounds=[0, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=library spend=0.0000
+tools/sim_test.sh: line 115: 94548 Terminated: 15          python3 tests/mock_api.py "$PORT" > "$OUT/mock-finger.log" 2>&1
+app still running: 1
+pictures:       20

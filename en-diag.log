@@ -1,0 +1,37 @@
+2026-12-30T15:41:51Z launch 1.2.0 (4) ios=18.5 home=/Users/runner/Library/Developer/CoreSimulator/Devices/423842DF-4063-439C-A2D4-7305C36C2BC6/data/Containers/Data/Application/6BE7E77D-54E9-4248-AC9E-8A7CF688A9A2
+2026-12-30T15:41:52Z phase active footprint=26 MB
+2026-12-30T15:42:53Z files chosen 1
+2026-12-30T15:42:56Z stay awake: true
+2026-12-30T15:42:56Z import done format=epub pages=16 words=4393 sections=4 ocr=0 counted=true cover=true
+2026-12-30T15:43:03Z demo true books=3 in 209 ms
+2026-12-30T15:43:04Z base http://127.0.0.1:18767
+2026-12-30T15:43:05Z setkey test=true
+2026-12-30T15:43:05Z open situation 3
+2026-12-30T15:43:19Z books suggested=3
+2026-12-30T15:43:23Z dismiss
+2026-12-30T15:43:25Z open situation 2
+2026-12-30T15:43:45Z stay awake: true
+2026-12-30T15:43:46Z phase inactive footprint=84 MB
+2026-12-30T15:43:48Z part 1/1 concepts=9 hits=9 quotes=7/9
+2026-12-30T15:43:51Z plan moves=4 checked=2 timed=3 cue=2 fit=4 others=0
+2026-12-30T15:43:56Z state demo=true books=3 ready=3 pages=[25, 9, 9] formats=["epub", "pdf", "pdf"] reports=2 concepts=[6, 7, 0] retention=[6, 7, 0] drawn=[2, 5, 0] situations=5 rounds=[1, 1, 2, 1, 1] reminders=3 on=3 jobs=["running:draw:1/1"] importing=0 key=false theme=night tab=situations spend=0.0000
+2026-12-30T15:43:57Z drawn 7/7
+2026-12-30T15:43:57Z job done steps=["read", "report", "plan", "retention", "draw"] parts=1 cost=0.1544 seconds=11
+2026-12-30T15:43:58Z dismiss
+2026-12-30T15:43:59Z open situation 3
+2026-12-30T15:44:12Z phase active footprint=103 MB
+2026-12-30T15:44:36Z files chosen 1
+2026-12-30T15:44:37Z situation carried to new books 1
+2026-12-30T15:44:37Z stay awake: true
+2026-12-30T15:44:38Z import done format=epub pages=16 words=4393 sections=4 ocr=0 counted=true cover=true
+2026-12-30T15:44:42Z state demo=true books=4 ready=4 pages=[16, 25, 9, 9] formats=["epub", "epub", "pdf", "pdf"] reports=2 concepts=[0, 6, 7, 0] retention=[0, 6, 7, 0] drawn=[0, 2, 7, 0] situations=6 rounds=[0, 1, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=library spend=0.0000
+2026-12-30T15:44:42Z dismiss
+2026-12-30T15:44:44Z demo true books=3 in 91 ms
+2026-12-30T15:44:45Z open reader 0
+2026-12-30T15:44:51Z dismiss
+2026-12-30T15:44:53Z open situation 2
+2026-12-30T15:45:50Z situation carried to new books 1
+2026-12-30T15:45:51Z stay awake: true
+2026-12-30T15:46:29Z import done format=pictures pages=1 words=154 sections=1 ocr=1 counted=false cover=true
+2026-12-30T15:46:34Z state demo=true books=4 ready=4 pages=[1, 25, 9, 9] formats=["pictures", "epub", "pdf", "pdf"] reports=1 concepts=[0, 6, 0, 0] retention=[0, 6, 0, 0] drawn=[0, 2, 0, 0] situations=5 rounds=[0, 1, 2, 1, 1] reminders=3 on=3 jobs=[] importing=0 key=false theme=night tab=library spend=0.0000
+2026-12-30T15:46:36Z machine cores=4 memory=14336 MB screen=1290x2796 @3x footprint=150 MB

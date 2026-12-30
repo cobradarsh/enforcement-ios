@@ -1,0 +1,170 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project tests/ui/UITests.xcodeproj -scheme UITests -destination id=423842DF-4063-439C-A2D4-7305C36C2BC6 -derivedDataPath build-sim/ui "-only-testing:UITests/UITests/testAnotherUpload" -resultBundlePath build-sim/ui.xcresult CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'UITests' in project 'UITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'UITests' from project 'UITests')
+2026-12-30 15:44:07.798874+0000 UITests-Runner[98051:243965] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-30 15:44:09.340.
+Test Suite 'UITests.xctest' started at 2026-12-30 15:44:09.343.
+Test Suite 'UITests' started at 2026-12-30 15:44:09.350.
+Test Case '-[UITests.UITests testAnotherUpload]' started.
+    t =     0.00s Start Test at 2026-12-30 15:44:09.356
+    t =     0.04s Set Up
+    t =     0.08s Open com.cobradarsh.enforcement
+    t =     0.08s     Activate com.cobradarsh.enforcement
+    t =     0.17s         Wait for com.cobradarsh.enforcement to idle
+    t =     0.20s Waiting 20.0s for "Use this situation with another book" Button to exist
+    t =     1.21s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this situation with another book" Button`
+    t =     1.22s         Checking existence of `"Use this situation with another book" Button`
+    t =     1.35s Checking existence of `"Use this situation with another book" Button`
+    t =     1.48s Find the "Use this situation with another book" Button
+    t =     1.64s Swipe up Application 'com.cobradarsh.enforcement'
+    t =     1.64s     Wait for com.cobradarsh.enforcement to idle
+    t =     1.65s     Find the Application 'com.cobradarsh.enforcement'
+    t =     1.72s     Check for interrupting elements affecting "Enforcement" Application
+    t =     1.74s         Wait for com.apple.springboard to idle
+    t =     1.88s     Found 1 interrupting element:
+    t =     1.88s         Find the "“Enforcement” Would Like to Send You Notifications" Alert
+    t =     1.97s "“Enforcement” Would Like to Send You Notifications" Alert from Application 'com.apple.springboard'
+    t =     1.97s     Invoking UI interruption monitors for "“Enforcement” Would Like to Send You Notifications" Alert from Application 'com.apple.springboard'
+    t =     1.97s         Find the "“Enforcement” Would Like to Send You Notifications" Alert
+    t =     2.06s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =     2.16s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =     2.27s         Checking existence of `"Allow" Button`
+    t =     2.36s Default interruption handler attempting to dismiss alert by tapping "Allow" Button.
+    t =     2.36s         Tap "Allow" Button
+    t =     2.36s             Wait for com.apple.springboard to idle
+    t =     2.37s             Find the "Allow" Button
+    t =     2.47s             Check for interrupting elements affecting "Allow" Button
+    t =     2.59s             Synthesize event
+    t =     2.90s             Wait for com.apple.springboard to idle
+    t =     3.59s         Waiting 1.0s for Alert to not exist
+    t =     4.59s             Checking `Expect predicate `existsNoRetry == 0` for object Alert`
+    t =     4.59s                 Checking existence of `Alert`
+    t =     4.66s             Checking existence of `Alert`
+    t =     4.73s         Verifying handling...
+    t =     4.81s Confirmed successful handling of interrupting element
+    t =     4.81s     Synthesize event
+    t =     5.25s     Wait for com.cobradarsh.enforcement to idle
+    t =     7.49s Find the "Use this situation with another book" Button
+    t =     7.89s Find the "Use this situation with another book" Button
+    t =     8.06s Find the "Use this situation with another book" Button
+    t =     8.22s Find the "Use this situation with another book" Button
+    t =     8.38s Tap "Use this situation with another book" Button
+    t =     8.38s     Wait for com.cobradarsh.enforcement to idle
+    t =     8.39s     Find the "Use this situation with another book" Button
+    t =     8.52s     Check for interrupting elements affecting "Use this situation with another book" Button
+    t =     8.66s     Synthesize event
+    t =     9.04s     Wait for com.cobradarsh.enforcement to idle
+    t =     9.14s Waiting 10.0s for "Upload a book or pictures" Button to exist
+    t =    10.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Upload a book or pictures" Button`
+    t =    10.14s         Checking existence of `"Upload a book or pictures" Button`
+    t =    10.33s Checking existence of `"Upload a book or pictures" Button`
+    t =    10.46s Find the "Upload a book or pictures" Button
+    t =    10.63s Find the "Upload a book or pictures" Button
+    t =    10.80s Find the "Upload a book or pictures" Button
+STEP 11 upload on the sheet
+    t =    11.29s Added attachment named '11 upload on the sheet'
+    t =    11.35s Tap "Upload a book or pictures" Button
+    t =    11.35s     Wait for com.cobradarsh.enforcement to idle
+    t =    11.35s     Find the "Upload a book or pictures" Button
+    t =    11.49s     Check for interrupting elements affecting "Upload a book or pictures" Button
+    t =    11.63s     Synthesize event
+    t =    11.96s     Wait for com.cobradarsh.enforcement to idle
+    t =    11.99s Waiting 10.0s for "Files: ebooks, documents, pictures" Button to exist
+    t =    13.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Files: ebooks, documents, pictures" Button`
+    t =    13.09s         Checking existence of `"Files: ebooks, documents, pictures" Button`
+    t =    13.26s Tap "Files: ebooks, documents, pictures" Button
+    t =    13.26s     Wait for com.cobradarsh.enforcement to idle
+    t =    13.27s     Find the "Files: ebooks, documents, pictures" Button
+    t =    13.45s     Check for interrupting elements affecting "folder" Button
+    t =    13.63s     Synthesize event
+    t =    13.97s     Wait for com.cobradarsh.enforcement to idle
+    t =    14.00s Waiting 12.0s for Cell (First Match) to exist
+    t =    15.07s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    15.08s         Checking existence of `Cell (First Match)`
+    t =    15.67s         Capturing element debug description
+    t =    16.01s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    16.01s         Checking existence of `Cell (First Match)`
+    t =    21.52s Checking existence of `Cell (First Match)`
+    t =    21.86s Checking existence of `Cell (First Match)`
+STEP 3 book found
+    t =    22.40s Added attachment named '3 book found'
+    t =    22.41s Tap Cell (First Match)
+    t =    22.41s     Wait for com.cobradarsh.enforcement to idle
+    t =    22.41s     Find the Cell (First Match)
+    t =    22.75s     Check for interrupting elements affecting "Tapped Book.epub, epub" Cell
+    t =    22.97s     Synthesize event
+    t =    23.31s     Wait for com.cobradarsh.enforcement to idle
+    t =    23.32s Waiting 6.0s for "Open" Button to exist
+    t =    24.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Open" Button`
+    t =    24.33s         Checking existence of `"Open" Button`
+STEP 4 chosen
+    t =    24.80s Added attachment named '4 chosen'
+    t =    24.80s Tap "Open" Button
+    t =    24.80s     Wait for com.cobradarsh.enforcement to idle
+    t =    24.81s     Find the "Open" Button
+    t =    25.05s     Check for interrupting elements affecting "Open" Button
+    t =    25.26s     Synthesize event
+    t =    25.60s     Wait for com.cobradarsh.enforcement to idle
+    t =    25.63s Waiting 60.0s for StaticText (First Match) to exist
+    t =    26.79s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    26.80s         Checking existence of `StaticText (First Match)`
+    t =    27.33s         Capturing element debug description
+    t =    27.63s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    27.63s         Checking existence of `StaticText (First Match)`
+    t =    28.35s         Capturing element debug description
+    t =    28.66s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    28.66s         Checking existence of `StaticText (First Match)`
+    t =    29.11s         Capturing element debug description
+    t =    29.65s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    29.65s         Checking existence of `StaticText (First Match)`
+STEP 12 the plan for the new book
+    t =    31.11s Added attachment named '12 the plan for the new book'
+    t =    31.12s Tear Down
+Test Case '-[UITests.UITests testAnotherUpload]' passed (31.621 seconds).
+Test Suite 'UITests' passed at 2026-12-30 15:44:40.974.
+	 Executed 1 test, with 0 failures (0 unexpected) in 31.621 (31.624) seconds
+Test Suite 'UITests.xctest' passed at 2026-12-30 15:44:40.975.
+	 Executed 1 test, with 0 failures (0 unexpected) in 31.621 (31.632) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 15:44:40.976.
+	 Executed 1 test, with 0 failures (0 unexpected) in 31.621 (31.636) seconds
+2026-12-30 15:44:41.489 xcodebuild[97700:242988] [MT] IDETestOperationsObserverDebug: 36.971 elapsed -- Testing started completed.
+2026-12-30 15:44:41.490 xcodebuild[97700:242988] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 15:44:41.490 xcodebuild[97700:242988] [MT] IDETestOperationsObserverDebug: 36.971 sec, +36.971 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

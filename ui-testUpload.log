@@ -1,0 +1,375 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild test -project tests/ui/UITests.xcodeproj -scheme UITests -destination id=423842DF-4063-439C-A2D4-7305C36C2BC6 -derivedDataPath build-sim/ui "-only-testing:UITests/UITests/testUpload" -resultBundlePath build-sim/ui.xcresult CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Writing result bundle at path:
+	/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'UITests' in project 'UITests' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 203b753fb343140f3f1a1f377472af52
+Build description path: /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/XCBuildData/203b753fb343140f3f1a1f377472af52.xcbuilddata
+CreateBuildDirectory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    builtin-create-build-directory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products
+
+CreateBuildDirectory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    builtin-create-build-directory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    builtin-create-build-directory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    builtin-create-build-directory /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests-f86c88579d9b6c94dc926b1b3cd564d5-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.xcodeproj
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests-f86c88579d9b6c94dc926b1b3cd564d5-VFS-iphonesimulator/all-product-headers.yaml
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.hmap (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyStaticMetadataFileList (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-non-framework-target-headers.hmap (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/ProductTypeInfoPlistAdditions.plist (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftConstValuesFileList (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.LinkFileList (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    write-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json
+
+MkDir /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /bin/mkdir -p /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+ProcessInfoPlistFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-infoPlistUtility /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/empty-UITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist
+
+SwiftDriver UITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-Swift.h -working-directory /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ UITests (in target 'UITests' from project 'UITests')
+
+SwiftCompile normal x86_64 /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.swift (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    
+
+SwiftCompile normal x86_64 Compiling\ UITests.swift /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.swift (in target 'UITests' from project 'UITests')
+SwiftCompile normal x86_64 /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui/UITests.swift (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for UITests (in target 'UITests' from project 'UITests')
+
+SwiftDriver\ Compilation\ Requirements UITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-Swift.h -working-directory /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftdoc (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftdoc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftmodule (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftmodule /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+SwiftMergeGeneratedHeaders /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources/UITests-Swift.h /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-Swift.h (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-Swift.h -o /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources/UITests-Swift.h
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.abi.json (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.abi.json /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftsourceinfo (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftsourceinfo /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling UITests.swift (in target 'UITests' from project 'UITests')
+
+SwiftDriver\ Compilation UITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name UITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios16.0-simulator -g -module-cache-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-generated-files.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-own-target-headers.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests-project-headers.hmap -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests-Swift.h -working-directory /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests normal (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios16.0-simulator -bundle -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -Os -L/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_lto.o -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.swiftmodule -framework XCTest -lXCTestSwiftSupport -o /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests
+
+CopySwiftLibs /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests --scan-folder /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Frameworks --scan-folder /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/PlugIns --scan-folder /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/SystemExtensions --scan-folder /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name UITests --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier com.cobradarsh.enforcement.uitests --output /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest --target-triple x86_64-apple-ios16.0-simulator --binary-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests --dependency-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests_dependency_info.dat --stringsdata-file /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftFileList --metadata-file-list /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/Objects-normal/x86_64/UITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-30 15:42:16.033 appintentsmetadataprocessor[92811:229225] Starting appintentsmetadataprocessor export
+2026-12-30 15:42:16.037 appintentsmetadataprocessor[92811:229225] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+GenerateDSYMFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest.dSYM /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/UITests -o /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest.dSYM
+
+AppIntentsSSUTraining (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist --temp-dir-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/ssu --bundle-id com.cobradarsh.enforcement.uitests --product-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest --extracted-metadata-path /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Intermediates.noindex/UITests.build/Debug-iphonesimulator/UITests.build/UITests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-30 15:42:16.085 appintentsnltrainingprocessor[92818:229241] Parsing options for appintentsnltrainingprocessor
+2026-12-30 15:42:16.087 appintentsnltrainingprocessor[92818:229241] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /bin/mkdir -p /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app
+
+CopyPlistFile /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Info.plist /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME UITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.cobradarsh.enforcement.uitests.xctrunner --macro-expansion TESTPRODUCTNAME UITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.cobradarsh.enforcement.uitests --copy-value UIDeviceFamily /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest/Info.plist --outdir /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app -- /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/UITests-Runner (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/UITests-Runner -extract x86_64
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PkgInfo /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework/XCUnit (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework/XCUIAutomation (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework/XCTestSupport (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework/XCTestCore (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework/XCTest (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework/XCTAutomationSupport (in target 'UITests' from project 'UITests')
+
+Copy /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/Frameworks
+warning: not stripping binary because it is signed: /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework/Testing (in target 'UITests' from project 'UITests')
+
+RegisterExecutionPolicyException /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    builtin-RegisterExecutionPolicyException /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+Touch /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest (in target 'UITests' from project 'UITests')
+    cd /Users/runner/work/enforcement-ios/enforcement-ios/tests/ui
+    /usr/bin/touch -c /Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui/Build/Products/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'UITests' from project 'UITests')
+2026-12-30 15:42:20.864834+0000 UITests-Runner[93169:230212] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-30 15:42:22.877.
+Test Suite 'UITests.xctest' started at 2026-12-30 15:42:22.883.
+Test Suite 'UITests' started at 2026-12-30 15:42:22.889.
+Test Case '-[UITests.UITests testUpload]' started.
+    t =     0.01s Start Test at 2026-12-30 15:42:22.898
+    t =     0.07s Set Up
+    t =     0.12s Open com.cobradarsh.enforcement
+    t =     0.13s     Activate com.cobradarsh.enforcement
+    t =     0.28s         Wait for com.cobradarsh.enforcement to idle
+    t =     0.40s Waiting 20.0s for "Upload a book or pictures" Button to exist
+    t =     1.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Upload a book or pictures" Button`
+    t =     1.42s         Checking existence of `"Upload a book or pictures" Button`
+    t =     1.76s Tap "Upload a book or pictures" Button
+    t =     1.76s     Wait for com.cobradarsh.enforcement to idle
+    t =     1.79s     Find the "Upload a book or pictures" Button
+    t =     1.94s     Check for interrupting elements affecting "Upload a book or pictures" Button
+    t =     2.04s     Synthesize event
+    t =     2.42s     Wait for com.cobradarsh.enforcement to idle
+    t =     2.47s Waiting 10.0s for "Files: ebooks, documents, pictures" Button to exist
+    t =     3.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Files: ebooks, documents, pictures" Button`
+    t =     3.48s         Checking existence of `"Files: ebooks, documents, pictures" Button`
+STEP 1 menu
+    t =     5.47s Added attachment named '1 menu'
+    t =     5.51s Tap "Files: ebooks, documents, pictures" Button
+    t =     5.51s     Wait for com.cobradarsh.enforcement to idle
+    t =     5.52s     Find the "Files: ebooks, documents, pictures" Button
+    t =     5.59s     Check for interrupting elements affecting "folder" Button
+    t =     5.69s     Synthesize event
+    t =     6.14s     Wait for com.cobradarsh.enforcement to idle
+    t =     6.16s Waiting 12.0s for Cell (First Match) to exist
+    t =     7.31s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =     7.31s         Checking existence of `Cell (First Match)`
+    t =     8.00s         Capturing element debug description
+    t =     8.18s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =     8.19s         Checking existence of `Cell (First Match)`
+    t =     8.34s         Capturing element debug description
+    t =     9.22s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =     9.22s         Checking existence of `Cell (First Match)`
+    t =    11.33s         Capturing element debug description
+    t =    12.19s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    12.19s         Checking existence of `Cell (First Match)`
+    t =    12.43s         Capturing element debug description
+    t =    13.16s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    13.16s         Checking existence of `Cell (First Match)`
+    t =    13.28s         Capturing element debug description
+    t =    14.21s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    14.21s         Checking existence of `Cell (First Match)`
+    t =    14.30s         Capturing element debug description
+    t =    15.21s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    15.21s         Checking existence of `Cell (First Match)`
+    t =    15.30s         Capturing element debug description
+    t =    16.17s     Checking `Expect predicate `existsNoRetry == 1` for object Cell (First Match)`
+    t =    16.17s         Checking existence of `Cell (First Match)`
+    t =    18.41s         Capturing element debug description
+    t =    18.42s     Checking existence of `Cell (First Match)`
+    t =    26.19s Checking existence of `Cell (First Match)`
+    t =    26.36s Checking existence of `Cell (First Match)`
+STEP 3 book found
+    t =    26.78s Added attachment named '3 book found'
+    t =    26.78s Tap Cell (First Match)
+    t =    26.78s     Wait for com.cobradarsh.enforcement to idle
+    t =    26.79s     Find the Cell (First Match)
+    t =    27.00s     Check for interrupting elements affecting "Tapped Book.epub, epub" Cell
+    t =    27.14s     Synthesize event
+    t =    27.48s     Wait for com.cobradarsh.enforcement to idle
+    t =    27.49s Waiting 6.0s for "Open" Button to exist
+    t =    28.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Open" Button`
+    t =    28.52s         Checking existence of `"Open" Button`
+STEP 4 chosen
+    t =    28.94s Added attachment named '4 chosen'
+    t =    28.94s Tap "Open" Button
+    t =    28.94s     Wait for com.cobradarsh.enforcement to idle
+    t =    28.95s     Find the "Open" Button
+    t =    29.09s     Check for interrupting elements affecting "Open" Button
+    t =    29.23s     Synthesize event
+    t =    29.55s     Wait for com.cobradarsh.enforcement to idle
+    t =    29.56s Waiting 40.0s for "Where will you use it?" StaticText to exist
+    t =    30.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Where will you use it?" StaticText`
+    t =    30.59s         Checking existence of `"Where will you use it?" StaticText`
+    t =    31.27s         Capturing element debug description
+    t =    31.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Where will you use it?" StaticText`
+    t =    31.61s         Checking existence of `"Where will you use it?" StaticText`
+    t =    32.73s         Capturing element debug description
+    t =    33.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Where will you use it?" StaticText`
+    t =    33.57s         Checking existence of `"Where will you use it?" StaticText`
+    t =    33.72s         Capturing element debug description
+    t =    34.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Where will you use it?" StaticText`
+    t =    34.58s         Checking existence of `"Where will you use it?" StaticText`
+STEP 5 after Open
+    t =    35.55s Added attachment named '5 after Open'
+    t =    35.56s Tear Down
+Test Case '-[UITests.UITests testUpload]' passed (36.329 seconds).
+Test Suite 'UITests' passed at 2026-12-30 15:42:59.223.
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.329 (36.334) seconds
+Test Suite 'UITests.xctest' passed at 2026-12-30 15:42:59.224.
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.329 (36.341) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 15:42:59.225.
+	 Executed 1 test, with 0 failures (0 unexpected) in 36.329 (36.347) seconds
+2026-12-30 15:42:59.762 xcodebuild[91539:225987] [MT] IDETestOperationsObserverDebug: 43.208 elapsed -- Testing started completed.
+2026-12-30 15:42:59.762 xcodebuild[91539:225987] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 15:42:59.762 xcodebuild[91539:225987] [MT] IDETestOperationsObserverDebug: 43.208 sec, +43.208 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/enforcement-ios/enforcement-ios/build-sim/ui.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
