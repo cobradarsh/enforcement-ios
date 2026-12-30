@@ -82,10 +82,11 @@ struct CoreTests {
         check(["once", "daily", "weekly"].contains(plan?.moves.first?.repeats ?? ""), "an unknown rhythm becomes a known one")
         check(plan?.moves.first?.steps == ["one"], "empty steps are dropped")
         check(plan?.fit == 5, "the fit stays between 1 and 5")
-        let svg = Answers.svg("Here:\n```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 8 8\" onload=\"alert(1)\"><script>alert(1)</script><a href=\"https://example.com\"><rect width=\"8\" height=\"8\"/></a><image href=\"https://example.com/x.png\"/><foreignObject><p>x</p></foreignObject></svg>\n```")
+        let svg = Answers.svg("Here:\n```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 8 8\" onload=\"alert(1)\"><script>alert(1)</script><a href=\"https://example.com\"><rect width=\"8\" height=\"8\"/></a><circle cx=\"4\" cy=\"4\" r=\"3\" fill=\"#E4572E\"/><path d=\"M1 7 L4 1 L7 7 Z\" fill=\"#F3A712\" stroke=\"#101010\" stroke-width=\"0.4\"/><ellipse cx=\"4\" cy=\"6\" rx=\"2\" ry=\"1\"/><image href=\"https://example.com/x.png\"/><foreignObject><p>x</p></foreignObject></svg>\n```")
         check(svg?.hasPrefix("<svg") == true && svg?.hasSuffix("</svg>") == true, "the drawing is cut out of the answer")
         for bad in ["script", "onload", "https://example.com", "foreignObject"] { check(svg?.contains(bad) == false, "the drawing has no \(bad)") }
         check(Answers.svg("no drawing") == nil, "no drawing is nil")
+        check(Answers.svg("<svg viewBox=\"0 0 8 8\"></svg>") == nil, "an empty drawing is none")
         check(Answers.pages(in: "First [p. 57], then [pp. 60-62] and [p. 999] and [p. 57].", last: 240) == [57, 60], "page numbers are taken from an answer: \(Answers.pages(in: "First [p. 57], then [pp. 60-62] and [p. 999] and [p. 57].", last: 240))")
     }
 
