@@ -68,7 +68,9 @@ struct NativeTest {
         }
         check(true, "thirteen damaged files opened without a crash")
 
+        let entries = ChmReader.contents(of: "<OBJECT><param name=\"Name\" value=\"6\" screws\">\n<param name=\"Local\" value=\"a.htm\"></OBJECT>\n<OBJECT><param name=\"Name\" value=\"Nails\">\n<param name=\"Local\" value=\"b.htm\"></OBJECT>")
         print("CHM")
+        check(entries.contains { $0.title == "Nails" && $0.path == "b.htm" }, "a stray quotation mark in the contents spoils one entry only: \(entries)")
         if there("book.chm") {
             let chm = try ChmReader.read(url: at("book.chm"), name: "book.chm")
             check(chm.title == "The Small Book of Ground", "title: \(chm.title ?? "none")")
@@ -77,6 +79,8 @@ struct NativeTest {
             check(all.contains("Walk the field before you fight on it."), "text of a page")
             for name in ["cut.chm"] + (0..<12).map({ "noise\($0).chm" }) { _ = try? ChmReader.read(url: at(name), name: name) }
             check(true, "thirteen damaged files opened without a crash")
+            let circle = try ChmReader.read(url: at("circle.chm"), name: "circle.chm")
+            check(circle.sections.count == 3, "a directory that runs in a circle comes to an end")
         } else {
             print("  --    no CHM could be made on the fixture machine")
         }
@@ -92,6 +96,8 @@ struct NativeTest {
                 let got = try ArchiveReader.extract(at(name), to: temporary.appendingPathComponent(name)) { $0.hasSuffix(".png") }
                 let whole = got.allSatisfy { f in CGDataProvider(url: f.file as CFURL).flatMap { CGImage(pngDataProviderSource: $0, decode: nil, shouldInterpolate: false, intent: .defaultIntent) }?.width == 200 }
                 check(got.count == 3 && whole, "\(name): three whole pictures unpacked")
+                let other = try ArchiveReader.names(at(name)).filter { $0.contains("Übung Глава 第1話") }
+                check(other.count == 1, "\(name): a name beyond ASCII survives")
             } catch { check(false, "\(name): \(error)") }
         }
         let evil = try ArchiveReader.extract(at("evil.tar"), to: temporary.appendingPathComponent("evil")) { _ in true }

@@ -14,6 +14,7 @@
 #include <dlfcn.h>
 #include <string>
 #include <unistd.h>
+#include <xlocale.h>
 
 namespace {
 
@@ -57,8 +58,11 @@ void flatten(miniexp_t zone, int depth, std::string &out) {
         miniexp_t item = miniexp_car(rest);
         if (miniexp_stringp(item)) {
             if (words) out += ' ';
-            const char *text = miniexp_to_str(item);
-            if (text) out += text;
+            // The marks DjVu itself puts after a column, a region and a paragraph become an empty line.
+            for (const char *c = miniexp_to_str(item); c && *c; c++) {
+                if (*c == 013 || *c == 035 || *c == 037) out += "\n\n";
+                else out += *c;
+            }
             words = true;
         } else {
             flatten(item, depth + 1, out);
@@ -298,6 +302,23 @@ const Libarchive &library() {
     return shared;
 }
 
+// libarchive passes names through the thread's own alphabet, and an app starts with plain ASCII: without this every
+// letter beyond it is lost.
+struct Utf8Names {
+    locale_t before;
+    Utf8Names() : before(uselocale(utf8())) {}
+    ~Utf8Names() { uselocale(before); }
+
+    static locale_t utf8() {
+        static const locale_t shared = [] {
+            for (const char *name : {"UTF-8", "en_US.UTF-8", "C.UTF-8"})
+                if (locale_t found = newlocale(LC_CTYPE_MASK, name, nullptr)) return found;
+            return locale_t(nullptr);
+        }();
+        return shared;
+    }
+};
+
 // Some kinds of archive only show that they are locked by failing; the reason then says so.
 bool needs_password(struct archive *reader) {
     const Libarchive &lib = library();
@@ -313,6 +334,7 @@ struct bn_archive { struct archive *reader; };
 bn_archive *bn_archive_open(const char *path) {
     const Libarchive &lib = library();
     if (!lib.ready) return nullptr;
+    const Utf8Names names;
     struct archive *reader = lib.make();
     if (!reader) return nullptr;
     lib.filters(reader);
@@ -332,6 +354,7 @@ void bn_archive_close(bn_archive *a) {
 
 int bn_archive_next(bn_archive *a, const char **name, int *is_file, int *locked) {
     const Libarchive &lib = library();
+    const Utf8Names names;
     struct archive_entry *entry = nullptr;
     int state;
     // -10 asks for another try; everything from -20 up (a warning) still gives a usable entry.

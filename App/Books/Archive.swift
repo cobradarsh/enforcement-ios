@@ -45,7 +45,7 @@ enum ArchiveReader {
         return out
     }
 
-    /// The order a reader expects: folders first come, and page2 before page10.
+    /// The order a reader expects: page2 before page10, and the pages of one folder together.
     static func inReadingOrder(_ names: [String]) -> [String] {
         names.sorted { a, b in
             let order = a.compare(b, options: [.numeric, .caseInsensitive, .diacriticInsensitive])
@@ -54,6 +54,7 @@ enum ArchiveReader {
     }
 
     private static func walk(_ url: URL, _ visit: (String, Bool, OpaquePointer) throws -> Void) throws {
+        guard bn_archive_version()[0] != 0 else { throw BookProblem.unsupported("This device cannot unpack \(url.pathExtension.uppercased()) files.") }
         let opened = url.withUnsafeFileSystemRepresentation { path in path.flatMap { bn_archive_open($0) } }
         guard let archive = opened else { throw BookProblem.damaged }
         defer { bn_archive_close(archive) }

@@ -51,8 +51,9 @@ if [ ! -d "$SRC/$DJVU/libdjvu" ]; then
 fi
 
 # CHMLib trusts the sizes a file states. These lines make a damaged file fail instead of writing outside its memory
-# (the block sizes are bounded where they are read, the compressed length is checked on both paths, and the
-# directory buffers get spare room for a name that runs past their end).
+# or running in circles: the block sizes are bounded where they are read, the compressed length is checked, the
+# directory buffers get spare room for a name that runs past their end, and a directory whose pages point back at
+# each other ends after a fixed number of turns.
 rm -rf "$SRC/chmlib"
 cp -R "$SRC/chmlib-original" "$SRC/chmlib"
 perl -0pi -e '
@@ -61,7 +62,10 @@ perl -0pi -e '
     $n += s/(_unmarshal_uint64\s*\(pData, pDataLen, &dest->block_len\);)/$1\n    if (dest->block_len < 64 || dest->block_len > 0x200000) return 0;/;
     $n += s/(if \(! _chm_get_cmpblock_bounds\(h, block, &cmpStart, &cmpLen\)\s*\|\|)/$1\n        cmpLen < 0 || cmpLen > (Int64)h->reset_table.block_len + 6144 ||/;
     $n += (s/malloc\((?:\(unsigned int\))?h->block_len\)/calloc(1, (size_t)h->block_len + 2048)/g) == 3 ? 1 : 0;
-    die "CHMLib is not the version these lines were written for ($n)\n" unless $n == 4;
+    my $loops = 0;
+    s/\n    while \(curPage != -1\)\n    \{/"\n    int turns = 0;\n    while (curPage != -1)\n    {\n        if (++turns > " . ($loops++ ? 65536 : 64) . ") break;"/ge;
+    $n += $loops == 3 ? 1 : 0;
+    die "CHMLib is not the version these lines were written for ($n)\n" unless $n == 5;
 ' "$SRC/chmlib/chm_lib.c"
 
 CONFIG="$SRC/config"

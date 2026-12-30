@@ -2,6 +2,7 @@
 # Test books for DjVu, CHM and archives, made on a Linux machine with the usual free tools. Everything in them is
 # written here; nothing comes from a real book.
 set -euo pipefail
+export LC_ALL=C.UTF-8
 OUT="${1:?folder}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
@@ -98,6 +99,10 @@ for n in range(12):
     for _ in range(25):
         d[random.randrange(4, len(d))] = random.randrange(256)
     open(f"{out}/noise{n}.chm", "wb").write(d)
+# A directory page that names itself as the next one.
+at = data.index(b"PMGL")
+data[at + 16:at + 20] = bytes(4)
+open(f"{out}/circle.chm", "wb").write(data)
 P
     fi
 fi
@@ -109,6 +114,7 @@ for n in 1 2 10; do
     convert -size 200x300 "xc:gray$((n * 5))" -font DejaVu-Serif -pointsize 40 -fill white -annotate +60+150 "p$n" "comic/chapter/page$n.png"
 done
 echo "read me" > comic/info.txt
+echo "a name in three alphabets" > "comic/Übung Глава 第1話.txt"
 (cd comic && tar -cf "$OUT/comic.cbt" . && 7z a -bd "$OUT/comic.7z" . > /dev/null && zip -qr "$OUT/comic.cbz" .)
 if command -v rar > /dev/null; then
     (cd comic && rar a -r -idq -ma5 "$OUT/comic5.rar" . && { rar a -r -idq -ma4 "$OUT/comic4.rar" . || rm -f "$OUT/comic4.rar"; })

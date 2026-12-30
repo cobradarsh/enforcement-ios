@@ -60,7 +60,9 @@ enum ChmReader {
     private static func list(_ file: OpaquePointer) -> [String] {
         guard let c = bn_chm_names(file) else { return [] }
         defer { bn_free(c) }
-        return String(cString: c).split(separator: "\n").map(String.init)
+        // A damaged directory can name the same file again and again.
+        var seen = Set<Substring>()
+        return String(cString: c).split(separator: "\n").filter { seen.insert($0).inserted }.map(String.init)
     }
 
     private static func bytes(_ file: OpaquePointer, _ path: String) -> [UInt8]? {
@@ -146,7 +148,8 @@ enum ChmReader {
             var j = html.index(after: open)
             while j < html.endIndex {
                 let c = html[j]
-                if let q = quote { if c == q { quote = nil } } else if c == "\"" || c == "'" { quote = c } else if c == ">" { break }
+                // No value goes past the end of its line, so one stray quotation mark spoils only one entry.
+                if let q = quote { if c == q || c.isNewline { quote = nil } } else if c == "\"" || c == "'" { quote = c } else if c == ">" { break }
                 j = html.index(after: j)
             }
             let tag = String(html[html.index(after: open)..<j])
