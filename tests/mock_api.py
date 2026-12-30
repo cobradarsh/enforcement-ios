@@ -3,8 +3,8 @@
 python3 tests/mock_api.py <port>
 
 It checks every request for what the real API refuses, and answers by the task it finds: notes on a part (quotes are
-taken from the pages it was sent), the report, a plan, a review, the Retention section, a drawing, a question about the
-book (with two tool calls first).
+taken from the pages it was sent), the report, a plan, a review, better books, the Retention section, a drawing, a
+question about the book (with two tool calls first).
 
 The last part of the key picks the behaviour ("sk-ant-test-0000-<scenario>"):
   ok           a normal answer
@@ -80,7 +80,13 @@ def report_answer(text):
             "limits": ["Few examples with groups."], "uses": [{"why": "The pause helps there.", "situation": "I have to ask for a raise."}]}
 
 
+BETTER = [{"title": "The %s Better Book" % n, "author": "%s Writer" % n, "why": "It is about water, and that is what this needs.",
+           "start": "Start with breathing out under water."} for n in ("First", "Second", "Third")]
+
+
 def plan_answer(text, review):
+    # The one situation of the tests for which every book is the wrong one.
+    wrong = "learn to swim" in text
     qs = quotes_in(text)[:3] or [(1, "")]
     move = {"concept": "Main idea 1", "why": "It fits what was described.", "steps": ["Say it once.", "Count to five."], "say": ["What are you weighing?"],
             "moment": "Right after the number.", "signs": ["They look down."], "not_when": "When they are upset.", "fallback": "Ask a question.",
@@ -92,7 +98,8 @@ def plan_answer(text, review):
     out = {"title": "Asking for a raise", "diagnosis": "You talk on when it goes quiet. The book has a cure for that.", "moves": moves,
            "avoid": [{"what": "Three small steps back", "why": "They teach waiting.", "page": 3}], "cue_lines": ["Ask first.", "Count to five."],
            "first_words": "May I ask you something first?", "if_stuck": "What are you weighing?", "first_step": "Write down three results.",
-           "missing": ["Who decides."], "verdict": "A good fit.", "fit": 4}
+           "missing": ["Who decides."], "verdict": "This is the wrong book: it says nothing about water." if wrong else "A good fit.",
+           "fit": 1 if wrong else 4, "other_books": BETTER if wrong else []}
     if review:
         out["review"] = "The question worked. The pause was too short, so practise it."
     return out
@@ -302,6 +309,8 @@ class Handler(BaseHTTPRequestHandler):
                 return "read", [{"type": "text", "text": "Let me read that page."},
                                 {"type": "tool_use", "id": "toolu_%d_2" % len(msgs), "name": "read_pages", "input": {"from": at, "to": at + 1}}], "tool_use"
             return "answer", [{"type": "text", "text": "**Stay silent** right after a number is spoken [p. 2]. Count to five, then ask a question [pp. 2-3].\n\n- Not when somebody is hurt [p. 3].\n- Not on the phone: that is my own addition, not from the book."}], "end_turn"
+        if keys == {"other_books"}:
+            return "books", [{"type": "text", "text": json.dumps({"other_books": BETTER})}], "end_turn"
         if "crux" in keys:
             return "retention", [{"type": "text", "text": json.dumps(retention_answer())}], "end_turn"
         if "moves" in keys:

@@ -144,6 +144,24 @@ struct Plan: Codable, Equatable {
     var missing: [String]
     /// Only after "What happened?": what the outcome shows.
     var review: String?
+    /// When this is the wrong book: three that fit. nil in plans that have none (all those stored before 1.1).
+    var others: [OtherBook]?
+}
+
+/// A book that would serve a situation better than the one that was read. Named from what Claude knows, not from its text.
+struct OtherBook: Codable, Equatable {
+    var title: String
+    var author: String
+    /// Which part of the situation it meets, and how.
+    var why: String
+    /// What to read or use in it first.
+    var start: String
+
+    /// A web search for it: to see that it is the right one, and where to get it.
+    var lookup: URL? {
+        let words = [title, author, "book"].filter { !$0.isEmpty }.joined(separator: " ")
+        return words.addingPercentEncoding(withAllowedCharacters: .alphanumerics).flatMap { URL(string: "https://www.google.com/search?q=" + $0) }
+    }
 }
 
 struct PlanRound: Codable, Identifiable, Equatable {

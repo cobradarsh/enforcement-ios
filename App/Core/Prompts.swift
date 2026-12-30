@@ -239,14 +239,31 @@ enum Prompts {
     - "question" is asked afterwards to check that it was done, and can be answered with yes or no.
     - Quotes come unchanged from the notes or the pages, with their page number. When a move has no fitting quote, use \
     an empty string and null.
-    - Be honest in "verdict" about how far this book helps here. If it is the wrong book for the situation, say so, and \
-    say what kind of help would be better.
+    - Be honest in "verdict" about how far this book helps here. "fit" 1 or 2 means that it is the wrong book for this \
+    situation: then say so, and say what kind of help would be better.
+    - "other_books" is for the wrong book only: when "fit" is 1 or 2, name exactly three books that fit this situation; \
+    otherwise return an empty list. \(otherBooks)
     - The cue card is read in the last minute before the moment: at most 6 lines of at most 8 words each.
     - When the plan would harm someone or put the person at risk, say so and give the safer way.
 
     \(plainWords)
     \(material)
     """
+
+    /// How to choose books that fit better: for the plan, and for the small request that adds them to one.
+    private static let otherBooks = """
+    Choose them for this person's problem, not because they resemble the book that was read, and let each help in its \
+    own way; the best one comes first. Name only published books that you are certain exist, with the title and the \
+    author as printed on the cover; prefer well-known ones that are still sold, also as ebooks. Never name the book that \
+    was read. Do not quote from them, and name a chapter only if you are certain of it.
+    """
+
+    private static let otherBook = S.object([
+        ("title", S.text("The title as printed on the cover")),
+        ("author", S.text("The author or authors")),
+        ("why", S.text("Which part of this situation it meets, and how; one or two sentences")),
+        ("start", S.text("What to read or use in it first for this situation, one sentence")),
+    ])
 
     static func planSchema(review: Bool) -> JNode {
         let move = S.object([
@@ -287,7 +304,8 @@ enum Prompts {
             ("first_step", S.text("What to do within the next ten minutes")),
             ("missing", S.texts("What the person did not tell that could change this plan; empty when nothing")),
             ("verdict", S.text("How far this book helps here, honestly, one to three sentences")),
-            ("fit", S.whole("1 to 5: how well the book fits the situation")),
+            ("fit", S.whole("1 to 5: how well the book fits the situation; 1 or 2 when it is the wrong book")),
+            ("other_books", S.list(otherBook, "When fit is 1 or 2: exactly three books that fit, the best first; otherwise empty")),
         ]
         return S.object(fields)
     }
@@ -299,6 +317,24 @@ enum Prompts {
         if !pages.isEmpty { s += "<original_pages>\n\(pages)</original_pages>\n" }
         s += "</book>\n\n" + setting.block()
         return s + "\nWrite the plan."
+    }
+
+    // MARK: Three better books, for a plan that was made without them
+
+    static let others = """
+    A person has read a book with a real situation of theirs in mind, and it helps them too little there. Name exactly \
+    three other books that fit the situation. \(otherBooks)
+
+    \(plainWords)
+    \(material)
+    """
+
+    static let othersSchema = S.object([("other_books", S.list(otherBook, "Exactly three, the best first"))])
+
+    static func othersText(book: Book, plan: Plan, setting: Setting) -> String {
+        "<book_that_was_read title=\"\(book.title)\" author=\"\(book.author ?? "unknown")\" />\n\n" + setting.block()
+            + "\n<what_is_going_on>\n\(plan.diagnosis)\n</what_is_going_on>\n<how_far_the_book_helps>\n\(plan.verdict)\n</how_far_the_book_helps>\n"
+            + "\nName three books that fit this situation."
     }
 
     // MARK: What happened?

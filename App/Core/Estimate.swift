@@ -39,6 +39,9 @@ enum Estimate {
         return sum
     }
 
+    /// Three better books for a plan that has none: a situation and a verdict in, a short list out.
+    static func books(_ model: String) -> Double { price(model, input: 1_500, output: 2_000) }
+
     /// Minutes, for four parts read at a time.
     static func minutes(_ r: Run) -> Double {
         var s = 0.0

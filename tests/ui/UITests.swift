@@ -53,4 +53,23 @@ final class UITests: XCTestCase {
         if !came { print(app.debugDescription) }
         XCTAssert(came, "nothing happened after Open")
     }
+
+    /// A plan whose book doesn't fit and that has no other books yet: one tap brings three. tools/sim_test.sh has opened
+    /// it, with a stand-in for Claude.
+    @MainActor
+    func testBetterBooks() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.cobradarsh.enforcement")
+        app.activate()
+        let ask = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Suggest three books'")).firstMatch
+        if !ask.waitForExistence(timeout: 20) { print(app.debugDescription) }
+        XCTAssert(ask.exists, "no button")
+        for _ in 0..<4 where !ask.isHittable { app.swipeUp() }
+        step("6 before the tap")
+        ask.tap()
+        let came = app.staticTexts["Where to begin"].firstMatch.waitForExistence(timeout: 30)
+        step("7 after the tap")
+        if !came { print(app.debugDescription) }
+        XCTAssert(came, "no books came")
+    }
 }

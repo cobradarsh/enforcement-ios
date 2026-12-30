@@ -144,7 +144,7 @@ enum Diag {
             if library.demo { log("book title: \(b.title) / \(b.author ?? "-") / \(b.sections.prefix(4).map { "\($0.first) \($0.title)" })") }
         case "plan":
             guard let s = library.situations[safe: i], let p = s.rounds.last?.plan else { log("plan: none at \(i)"); return }
-            log("plan \(i) rounds=\(s.rounds.count) moves=\(p.moves.count) checked=\(p.moves.filter { $0.checked }.count) timed=\(p.moves.filter { $0.offset != nil }.count) avoid=\(p.avoid.count) cue=\(p.cue.lines.count) fit=\(p.fit) review=\(p.review != nil) missing=\(p.missing.count)")
+            log("plan \(i) rounds=\(s.rounds.count) moves=\(p.moves.count) checked=\(p.moves.filter { $0.checked }.count) timed=\(p.moves.filter { $0.offset != nil }.count) avoid=\(p.avoid.count) cue=\(p.cue.lines.count) fit=\(p.fit) review=\(p.review != nil) missing=\(p.missing.count) others=\(p.others?.count ?? 0)")
         case "keystate":
             let key = library.testKey ?? Secrets.get(Keychain.claudeKey) ?? ""
             log("key test=\(library.testKey != nil) kind=\(key.isEmpty ? "none" : ClaudeKey.kind(key)) length=\(key.count) place=\(Secrets.place(Keychain.claudeKey)) header=\(Pref.d.bool(forKey: Pref.keyHeader))")
@@ -259,6 +259,10 @@ enum Diag {
             j.outcome = a["text"] ?? "I waited too long and then talked too much."
             engine.start(j)
             log("review started")
+        case "books":
+            guard library.demo, let s = library.situations[safe: i], let r = s.rounds.last else { log("books: demo data is needed"); return }
+            engine.suggestBooks(s.id, round: r.id)
+            log("books asked for, fit=\(r.plan.fit) others=\(r.plan.others?.count ?? 0)")
         case "stop":
             if let j = engine.jobs.first { engine.stop(j.id) }
             log("stop")

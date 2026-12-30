@@ -119,6 +119,7 @@ struct PlanBody: View {
                 }
             }
             .card(padding: 18)
+            if plan.fit <= 3 || plan.others != nil { BetterBooks(situation: situation, round: round).id("books") }
 
             if !plan.firstStep.isEmpty {
                 Point(.play, "In the next ten minutes", plan.firstStep).card(tint: t.accent)
@@ -182,6 +183,80 @@ struct PlanBody: View {
     }
 
     private var enforced: Int { library.reminders.filter { $0.situation == situation.id && $0.on }.count }
+}
+
+/// When the book is not the right one: three that fit. A plan without them (made before 1.1, or with a book that fits
+/// in part) can still get them with one small request.
+struct BetterBooks: View {
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var engine: Engine
+    @EnvironmentObject private var router: Router
+    @Environment(\.theme) private var t
+    @AppStorage(Pref.writer) private var writer = ClaudeModel.default
+    let situation: Situation
+    let round: PlanRound
+
+    var body: some View {
+        let books = round.plan.others ?? []
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                HeroGlyph(.library, size: 58)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(books.isEmpty || books.count == 3 ? "Three books that fit better" : "Books that fit better").font(Fonts.heading(18)).foregroundStyle(t.title).fixedSize(horizontal: false, vertical: true)
+                    Text(books.isEmpty ? "Claude can name them from what you described. This book is not read again." : "Chosen for this situation, the best one first.")
+                        .font(Fonts.body(15)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if !books.isEmpty {
+                ForEach(Array(books.enumerated()), id: \.offset) { i, b in
+                    Divider().overlay(t.line)
+                    entry(i + 1, b)
+                }
+                Divider().overlay(t.line)
+                Text("From what Claude knows about these books, not from their pages: look one up before you buy it.")
+                    .font(Fonts.label(13)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
+            } else if let line = engine.suggesting[round.id] {
+                HStack(spacing: 12) {
+                    Dots()
+                    Text(line).font(Fonts.body(15)).foregroundStyle(t.soft).lineLimit(2)
+                }
+            } else {
+                ModelPicker(label: "Who suggests them", choice: $writer)
+                Button(hasKey ? "Suggest three books · \(price)" : "Add your Claude key first") {
+                    if hasKey { engine.suggestBooks(situation.id, round: round.id) } else { router.tab = .me }
+                }
+                .buttonStyle(QuietButton())
+            }
+        }
+        .card(tint: t.accent2)
+    }
+
+    private var hasKey: Bool { library.hasKey || library.testKey != nil }
+
+    private var price: String {
+        let v = Estimate.dollars(Estimate.books(writer))
+        return v.hasPrefix("under") ? v : "about " + v
+    }
+
+    private func entry(_ n: Int, _ b: OtherBook) -> some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(alignment: .firstTextBaseline, spacing: 11) {
+                Text("\(n)").font(Fonts.heading(19)).foregroundStyle(t.accent).frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(b.title).font(Fonts.heading(19)).foregroundStyle(t.title).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                    Text(b.author).font(Fonts.label(14)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            Point(.target, "Why it fits", b.why)
+            Point(.play, "Where to begin", b.start)
+            if let u = b.lookup {
+                Link(destination: u) { Label("Look it up", systemImage: "magnifyingglass").font(Fonts.strong(14)) }
+                    .foregroundStyle(t.accent).padding(.leading, 33).frame(minHeight: 40)
+                    .accessibilityLabel("Look up \(b.title)")
+            }
+        }
+    }
 }
 
 struct MoveCard: View {
@@ -430,7 +505,13 @@ struct CloseButton: View {
 /// A plan as plain text, to share.
 enum PlanText {
     static func plain(_ s: Situation, _ b: Book, _ p: Plan) -> String {
-        var out = "\(s.title)\nWith: \(b.title)\(b.author.map { ", " + $0 } ?? "")\n\n\(p.diagnosis)\n\nFirst: \(p.firstStep)\n"
+        var out = "\(s.title)\nWith: \(b.title)\(b.author.map { ", " + $0 } ?? "")\n\n\(p.diagnosis)\n\n"
+        if let better = p.others, !better.isEmpty {
+            out += "How far this book helps: \(p.verdict)\n\nBOOKS THAT FIT BETTER\n"
+            for (i, x) in better.enumerated() { out += "\(i + 1). \(x.title), \(x.author). \(x.why) \(x.start)\n" }
+            out += "\n"
+        }
+        out += "First: \(p.firstStep)\n"
         for m in p.moves {
             out += "\n\(m.name.uppercased())\(m.timing.isEmpty ? "" : " (\(m.timing))")\nWhen: \(m.moment)\n"
             if !m.signs.isEmpty { out += "Signs: \(m.signs.joined(separator: "; "))\n" }

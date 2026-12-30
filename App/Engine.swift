@@ -66,6 +66,8 @@ final class Engine: ObservableObject {
     @Published private(set) var live: [String: JobLive] = [:]
     /// A question being answered, by book: the answer so far and what is being looked at.
     @Published private(set) var asking: [String: (text: String, line: String)] = [:]
+    /// Plans that better books are being looked for (by the round's ID), with what Claude is doing.
+    @Published private(set) var suggesting: [String: String] = [:]
     private var tasks: [String: Task<Void, Never>] = [:]
     private var askTasks: [String: Task<Void, Never>] = [:]
     private let gate = Gate()
@@ -110,7 +112,7 @@ final class Engine: ObservableObject {
     func job(book: String) -> Job? { jobs.first { $0.book == book && $0.situation == nil && $0.state != .done } }
     func job(situation: String) -> Job? { jobs.first { $0.situation == situation && $0.state != .done } }
     func anyJob(book: String) -> Job? { jobs.first { $0.book == book && $0.state != .done } }
-    var busy: Bool { !tasks.isEmpty || !askTasks.isEmpty }
+    var busy: Bool { !tasks.isEmpty || !askTasks.isEmpty || !suggesting.isEmpty }
 
     /// The screen stays on while something is being read (it may be a long book).
     func awake() { UIApplication.shared.isIdleTimerDisabled = busy || library.isImporting }
@@ -445,12 +447,41 @@ final class Engine: ObservableObject {
         let ask = ClaudeAsk(system: Prompts.plan, messages: [["role": "user", "content": text]], effort: "high", schema: Prompts.planSchema(review: review))
         let reply = try await self.ask(id, j.writer, ask) { [weak self] s in self?.say(id, s) }
         let made = try await Task.detached(priority: .userInitiated) {
-            try Answers.plan(reply.text, plain: Answers.plain(pages, from: 1, to: pages.count), pages: pages.count)
+            try Answers.plan(reply.text, plain: Answers.plain(pages, from: 1, to: pages.count), pages: pages.count, book: book.title)
         }.value
         library.updateSituation(sid) {
             $0.rounds.append(PlanRound(outcome: j.outcome, plan: made, models: self.names(j), thorough: j.steps.contains(.read)))
         }
-        Diag.log("plan moves=\(made.moves.count) checked=\(made.moves.filter { $0.checked }.count) timed=\(made.moves.filter { $0.offset != nil }.count) cue=\(made.cue.lines.count)")
+        Diag.log("plan moves=\(made.moves.count) checked=\(made.moves.filter { $0.checked }.count) timed=\(made.moves.filter { $0.offset != nil }.count) cue=\(made.cue.lines.count) fit=\(made.fit) others=\(made.others?.count ?? 0)")
+    }
+
+    /// Three books that fit a situation better, for a plan that has none: one small request, the book is not read again.
+    func suggestBooks(_ sid: String, round rid: String) {
+        guard suggesting[rid] == nil, let s = library.situation(sid), let r = s.rounds.first(where: { $0.id == rid }),
+              let book = library.book(s.book), let setting = Setting(s) else { return }
+        suggesting[rid] = "Looking for books that fit"
+        let model = Pref.d.string(forKey: Pref.writer) ?? ClaudeModel.default
+        let ask = ClaudeAsk(system: Prompts.others, messages: [["role": "user", "content": Prompts.othersText(book: book, plan: r.plan, setting: setting)]],
+                            effort: "medium", schema: Prompts.othersSchema, maxTokens: 16000)
+        Task {
+            let time = BackgroundTime("books")
+            do {
+                let reply = try await self.ask(nil, model, ask) { line in if self.suggesting[rid] != nil { self.suggesting[rid] = line } }
+                let found = try Answers.books(in: reply.text, besides: book.title)
+                library.updateSituation(sid) { x in
+                    if let i = x.rounds.firstIndex(where: { $0.id == rid }) { x.rounds[i].plan.others = found }
+                }
+                Haptic.success()
+                Diag.log("books suggested=\(found.count)")
+            } catch {
+                library.say(error.localizedDescription)
+                Diag.log("books failed: \(error)")
+            }
+            suggesting[rid] = nil
+            time.end()
+            awake()
+        }
+        awake()
     }
 
     private func retention(_ id: String, _ time: BackgroundTime) async throws {

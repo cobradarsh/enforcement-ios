@@ -82,7 +82,28 @@ enum Answers {
         return (r, J.str(o["title"]), J.str(o["author"]))
     }
 
-    static func plan(_ text: String, plain: Plain, pages: Int) throws -> Plan {
+    /// Books that fit better: at most three, each once, each with its author, and never the one that was read.
+    static func others(_ list: Any?, besides read: String) -> [OtherBook] {
+        // "The Title: a longer second line" and "The Title" are the same book.
+        func key(_ s: String) -> String { Reading.plain(String(s.split(separator: ":").first ?? "")) }
+        var seen: Set<String> = [key(read)]
+        let all = J.dicts(list).compactMap { b -> OtherBook? in
+            let title = J.str(b["title"])
+            let author = J.str(b["author"])
+            guard !title.isEmpty, !author.isEmpty, seen.insert(key(title)).inserted else { return nil }
+            return OtherBook(title: title, author: author, why: J.str(b["why"]), start: J.str(b["start"]))
+        }
+        return Array(all.prefix(3))
+    }
+
+    /// The answer to the small request that asks for nothing but better books.
+    static func books(in text: String, besides read: String) throws -> [OtherBook] {
+        let all = others(J.object(in: text)?["other_books"], besides: read)
+        guard !all.isEmpty else { throw ClaudeError.misfit }
+        return all
+    }
+
+    static func plan(_ text: String, plain: Plain, pages: Int, book: String = "") throws -> Plan {
         guard let o = J.object(in: text) else { throw ClaudeError.misfit }
         let moves = J.dicts(o["moves"]).compactMap { m -> Move? in
             let name = J.str(m["name"])
@@ -102,9 +123,10 @@ enum Answers {
             return what.isEmpty ? nil : Avoid(what: what, why: J.str(a["why"]), page: J.int(a["page"]))
         }
         let cue = Cue(lines: Array(J.strs(o["cue_lines"]).prefix(7)), firstWords: J.str(o["first_words"]), ifStuck: J.str(o["if_stuck"]))
+        let better = others(o["other_books"], besides: book)
         return Plan(title: J.str(o["title"]), diagnosis: J.str(o["diagnosis"]), verdict: J.str(o["verdict"]), fit: clamp(o["fit"]),
                     moves: moves, avoid: avoid, cue: cue, firstStep: J.str(o["first_step"]), missing: J.strs(o["missing"]),
-                    review: J.str(o["review"]).nilIfEmpty)
+                    review: J.str(o["review"]).nilIfEmpty, others: better.isEmpty ? nil : better)
     }
 
     static let pegs = ["tie", "Noah", "Ma", "rye", "law", "shoe", "cow", "ivy", "bee", "toes", "tot", "tin"]

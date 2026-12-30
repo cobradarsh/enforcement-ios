@@ -298,7 +298,27 @@ enum Demo {
         let calm = Situation(id: "demo-s2", book: quiet, text: "My neighbour shouts about the parking space almost every week.", goal: "Peace on the stairs", at: nil, created: Date().addingTimeInterval(-300_000),
                              rounds: [PlanRound(id: "r2", made: Date().addingTimeInterval(-290_000), plan: Plan(title: "Peace with the neighbour", diagnosis: "Name the anger first.", verdict: "A partial fit.", fit: 3, moves: Array(first.moves.prefix(2)), avoid: [], cue: first.cue, firstStep: "Say hello first.", missing: []), models: "Opus 5.6"),
                                       PlanRound(id: "r3", made: Date().addingTimeInterval(-20_000), outcome: "He shouted, I counted to five, and he went quiet.", plan: second, models: "Opus 5.6")])
-        return [talk, calm]
+        // Two situations for which it is the wrong book: with three better ones, and still without.
+        func wrong(_ title: String, _ diagnosis: String, _ verdict: String, _ others: [OtherBook]?) -> Plan {
+            Plan(title: title, diagnosis: diagnosis, verdict: verdict, fit: 1, moves: Array(first.moves.suffix(1)), avoid: [], cue: first.cue,
+                 firstStep: "Write down when you went to bed and when you got up.", missing: [], others: others)
+        }
+        let sleep = Situation(id: "demo-s3", book: quiet, text: "Before every important day I lie awake until three.", goal: "Six hours of sleep before a big day", at: nil,
+                              created: Date().addingTimeInterval(-400_000),
+                              rounds: [PlanRound(id: "r4", made: Date().addingTimeInterval(-390_000), plan: wrong(
+                                  "Sleeping before a big day", "Nobody sits across the table here: what keeps you awake is the effort to fall asleep. This book is about talking with other people.",
+                                  "This is the wrong book. It helps you with the talk, not with the night before it. A book about sleeplessness would.", [
+                                      OtherBook(title: "Say Good Night to Insomnia", author: "Gregg D. Jacobs", why: "It is a six-week programme for people who lie awake although they are tired, which is what you describe.",
+                                                start: "Keep the sleep diary for one week before you change anything."),
+                                      OtherBook(title: "The Sleep Book", author: "Guy Meadows", why: "It is about the struggle to fall asleep, which is what the evening before a big day brings.",
+                                                start: "Begin with noticing the thoughts instead of arguing with them."),
+                                      OtherBook(title: "Why We Sleep", author: "Matthew Walker", why: "It explains what one short night does to the next day, so that you can judge how much is really at stake.",
+                                                start: "Take the advice on light, caffeine and fixed times first."),
+                                  ]), models: "Opus 5.6")])
+        let water = Situation(id: "demo-s4", book: quiet, text: "I am forty and want to learn the crawl by summer.", goal: "", at: nil, created: Date().addingTimeInterval(-500_000),
+                              rounds: [PlanRound(id: "r5", made: Date().addingTimeInterval(-490_000), plan: wrong(
+                                  "Learning the crawl at forty", "You need water, a teacher and a rhythm of practice.", "This is the wrong book: it says nothing about moving in water.", nil), models: "Opus 5.6")])
+        return [talk, calm, sleep, water]
     }
 
     private static func reminders(_ s: Situation) -> [Reminder] {

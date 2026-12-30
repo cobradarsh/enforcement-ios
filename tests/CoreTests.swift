@@ -82,12 +82,50 @@ struct CoreTests {
         check(["once", "daily", "weekly"].contains(plan?.moves.first?.repeats ?? ""), "an unknown rhythm becomes a known one")
         check(plan?.moves.first?.steps == ["one"], "empty steps are dropped")
         check(plan?.fit == 5, "the fit stays between 1 and 5")
+        check(plan != nil && plan?.others == nil, "a plan without other books has none")
+        betterBooks()
         let svg = Answers.svg("Here:\n```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 8 8\" onload=\"alert(1)\"><script>alert(1)</script><a href=\"https://example.com\"><rect width=\"8\" height=\"8\"/></a><circle cx=\"4\" cy=\"4\" r=\"3\" fill=\"#E4572E\"/><path d=\"M1 7 L4 1 L7 7 Z\" fill=\"#F3A712\" stroke=\"#101010\" stroke-width=\"0.4\"/><ellipse cx=\"4\" cy=\"6\" rx=\"2\" ry=\"1\"/><image href=\"https://example.com/x.png\"/><foreignObject><p>x</p></foreignObject></svg>\n```")
         check(svg?.hasPrefix("<svg") == true && svg?.hasSuffix("</svg>") == true, "the drawing is cut out of the answer")
         for bad in ["script", "onload", "https://example.com", "foreignObject"] { check(svg?.contains(bad) == false, "the drawing has no \(bad)") }
         check(Answers.svg("no drawing") == nil, "no drawing is nil")
         check(Answers.svg("<svg viewBox=\"0 0 8 8\"></svg>") == nil, "an empty drawing is none")
         check(Answers.pages(in: "First [p. 57], then [pp. 60-62] and [p. 999] and [p. 57].", last: 240) == [57, 60], "page numbers are taken from an answer: \(Answers.pages(in: "First [p. 57], then [pp. 60-62] and [p. 999] and [p. 57].", last: 240))")
+    }
+
+    /// The wrong book: three others that fit, in the plan or added to one later.
+    static func betterBooks() {
+        let wrong = try? Answers.plan("""
+        {"title":"T","diagnosis":"You need knots.","moves":[{"name":"A"}],"avoid":[],"cue_lines":[],"first_words":"","if_stuck":"","first_step":"","missing":[],"verdict":"The wrong book.","fit":1,
+        "other_books":[{"title":"Dry Ropes: A Handbook","author":"A. Writer","why":"w","start":"s"},{"title":"Knots","author":"B. Writer","why":"w1","start":"s1"},
+        {"title":"knots: the second edition","author":"B. Writer","why":"w","start":"s"},{"title":"Nobody's Book","author":"","why":"w","start":"s"},
+        {"title":"Sails","author":"C. Writer","why":"w2","start":"s2"},{"title":"Tides","author":"D. Writer","why":"w3","start":"s3"},{"title":"Winds","author":"E. Writer","why":"w4","start":"s4"}]}
+        """, plain: Answers.plain(sample, from: 1, to: 1), pages: 240, book: "Dry Ropes")
+        let titles = (wrong?.others ?? []).map { $0.title }
+        check(titles == ["Knots", "Sails", "Tides"], "three books, each once, each with its author, not the one that was read: \(titles)")
+        check(wrong?.others?.first == OtherBook(title: "Knots", author: "B. Writer", why: "w1", start: "s1"), "a book comes with its reason and where to begin")
+
+        // As version 1.0 stored it: no word of other books. It has to open, and to take them.
+        let coder = JSONDecoder()
+        coder.dateDecodingStrategy = .secondsSince1970
+        let writer = JSONEncoder()
+        writer.dateEncodingStrategy = .secondsSince1970
+        let stored = """
+        {"id":"s","book":"b","text":"t","goal":"","created":1798600000,"rounds":[{"id":"r","made":1798600000,"outcome":"","models":"Opus 5.6","thorough":true,"plan":{"title":"T","diagnosis":"D",
+        "verdict":"This is the wrong book.","fit":1,"moves":[],"avoid":[],"cue":{"lines":["a"],"firstWords":"","ifStuck":""},"firstStep":"","missing":[]}}]}
+        """
+        var old = try? coder.decode(Situation.self, from: Data(stored.utf8))
+        check(old?.rounds.first?.plan.fit == 1 && old?.rounds.first?.plan.others == nil, "a situation stored by 1.0 opens")
+        old?.rounds[0].plan.others = wrong?.others
+        let again = old.flatMap { o in (try? writer.encode(o)).flatMap { try? coder.decode(Situation.self, from: $0) } }
+        check(again != nil && again == old && again?.rounds.first?.plan.others?.count == 3, "the books are stored with the plan")
+
+        let link = OtherBook(title: "Rock & Röll + Rope?", author: "É. Writer", why: "", start: "").lookup?.absoluteString
+        check(link == "https://www.google.com/search?q=Rock%20%26%20R%C3%B6ll%20%2B%20Rope%3F%20%C3%89%2E%20Writer%20book", "the search has the whole title: \(link ?? "none")")
+        if let wrong, let setting = Setting(Situation(book: "b", text: "I want to tie a boat.", goal: "")) {
+            let text = Prompts.othersText(book: Book(title: "Dry Ropes", author: "A. Writer", format: .text, file: "x"), plan: wrong, setting: setting)
+            for s in ["Dry Ropes", "I want to tie a boat.", "You need knots.", "The wrong book."] { check(text.contains(s), "the small request tells: \(s)") }
+        } else { check(false, "the small request can't be written") }
+        check((try? Answers.books(in: "{\"other_books\":[]}", besides: "T")) == nil, "an answer without a book is an error")
     }
 
     /// The rules of structured outputs: every key required, nothing else allowed, no unknown keywords.
@@ -105,7 +143,7 @@ struct CoreTests {
             for x in o["anyOf"] as? [Any] ?? [] { walk(x, path) }
         }
         let all: [(String, JNode)] = [("part", Prompts.partSchema(situation: false)), ("part with situation", Prompts.partSchema(situation: true)), ("report", Prompts.reportSchema),
-                                      ("plan", Prompts.planSchema(review: false)), ("review", Prompts.planSchema(review: true)), ("retention", Prompts.retentionSchema)]
+                                      ("plan", Prompts.planSchema(review: false)), ("review", Prompts.planSchema(review: true)), ("retention", Prompts.retentionSchema), ("better books", Prompts.othersSchema)]
         for (name, s) in all {
             let o = (try? JSONSerialization.jsonObject(with: Data(s.json.utf8))) as? [String: Any]
             check(o != nil, "\(name): the schema is JSON")
@@ -166,6 +204,8 @@ struct CoreTests {
         check(abs(estimate - byHand) < 0.0001, "the estimate adds up: \(estimate)")
         check(Estimate.cost(.init(pages: 150_000, parts: 5, reader: "claude-haiku-5-5")) < Estimate.cost(.init(pages: 150_000, parts: 5)) / 20, "Haiku is far cheaper")
         check(abs(ClaudeModel.cost(model: "claude-opus-5-6", input: 1_000_000, output: 100_000, cacheRead: 0, cacheWrite: 0) - 6) < 0.0001, "a million in and 100,000 out cost $6 on Opus")
+        // Three better books: 1,500 in at $4 and 2,000 out at $20 a million: $0.006 + $0.04.
+        check(abs(Estimate.books("claude-opus-5-6") - 0.046) < 0.0001, "three books cost about 5 cents on Opus: \(Estimate.books("claude-opus-5-6"))")
         check(Estimate.progress(after: 1e9, expected: 60) < 1, "progress never says finished")
         check(ClaudeKey.clean("  export ANTHROPIC_API_KEY=sk-ant-api03-abcdefghijklmnopqrstuvwxyz012345  ") == "sk-ant-api03-abcdefghijklmnopqrstuvwxyz012345", "a key is cut out of what was pasted")
         check(ClaudeKey.clean("hello") == nil, "something else is no key")
@@ -217,6 +257,12 @@ struct CoreTests {
         for m in ClaudeModel.all {
             do { _ = try await make("ok", model: m.id).stream(part) } catch { check(false, "\(m.name): \(error)") }
         }
+        // Better books for a plan that has none.
+        do {
+            let r = try await make("ok").stream(ClaudeAsk(system: Prompts.others, messages: [["role": "user", "content": "I want to learn to swim."]], schema: Prompts.othersSchema))
+            let found = try Answers.books(in: r.text, besides: "T")
+            check(found.count == 3 && found.allSatisfy { !$0.why.isEmpty && !$0.start.isEmpty }, "three better books: \(found)")
+        } catch { check(false, "better books: \(error)") }
         // A question: two rounds of tools, the blocks handed back unchanged.
         do {
             var talk: [[String: Any]] = [["role": "user", "content": "When should I stay silent?"]]

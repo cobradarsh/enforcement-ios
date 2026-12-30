@@ -157,6 +157,8 @@ if part screens; then
     diag "open?kind=situation&index=0"; shot 21-plan 2
     diag "scroll?to=moves"; shot 22-plan-moves
     diag "open?kind=situation&index=1"; shot 23-plan-review 2
+    diag "open?kind=situation&index=2"; shot 23b-wrong-book 2; diag "scroll?to=books"; shot 23c-better-books 1.5
+    diag "open?kind=situation&index=3"; diag "scroll?to=books"; shot 23d-better-books-ask 2
     diag "open?kind=cue&index=0"; shot 24-cue-card 2; diag dismiss 1
     diag "sheet?name=outcome"; shot 25-outcome 2; diag dismiss 1
     diag "sheet?name=enforce"; shot 26-enforce-sheet 2; diag dismiss 1
@@ -233,6 +235,10 @@ if part requests; then
     diag "open?kind=retention&index=1"; diag "scroll?to=modes"; shot 62-drawn 3
     echo "-- what happened"
     mark; diag "review?index=0"; waitlog "job done|job failed" 90; expect "job done"; diag "plan?index=0"; expect "plan 0"
+    echo "-- the wrong book: three better ones, with the plan and for a plan that has none"
+    mark; diag "analyse?index=1&retention=0&situation=$(enc 'I want to learn to swim at forty.')"; waitlog "job done|job failed" 240; expect "job done"; diag "plan?index=0"; expect "plan 0"
+    diag "open?kind=situation&index=0"; diag "scroll?to=books"; shot 62b-better-books 2
+    mark; diag "books?index=5"; waitlog "books suggested|books failed" 60; expect "books "; diag "plan?index=5"; expect "plan 5"
     echo "-- a question"
     mark; diag "open?kind=ask&index=1"; diag "ask?index=1&text=$(enc 'When should I stay silent?')"; waitlog "asked:|ask failed" 60; expect "asked:|ask failed"; shot 63-answer 1.5
     echo "-- servers that push back"
@@ -271,22 +277,37 @@ if part picker; then
     mkdir -p "$DATA/Library/Caches"
     touch "$DATA/Library/Caches/en-diag"
     launch
-    rm -rf "$OUT/ui.xcresult"
-    xcodebuild test -project tests/ui/UITests.xcodeproj -scheme UITests -destination "id=$DEV" -derivedDataPath "$OUT/ui" \
-        -resultBundlePath "$OUT/ui.xcresult" CODE_SIGNING_ALLOWED=NO > "$OUT/ui-test.log" 2>&1
-    echo "upload: exit $?"
-    grep -E "^ *STEP|error:|^ *no |Test Case.*(passed|failed)" "$OUT/ui-test.log" | cut -c1-200 | head -20
-    grep -E "files|import" "$LOG" | cut -c22-220
-    xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-shots" > /dev/null 2>&1
-    python3 - "$OUT/ui-shots" "$SHOTS" <<'PY'
+    finger() {  # one test of tests/ui, its steps and its pictures
+        rm -rf "$OUT/ui.xcresult" "$OUT/ui-shots"
+        xcodebuild test -project tests/ui/UITests.xcodeproj -scheme UITests -destination "id=$DEV" -derivedDataPath "$OUT/ui" \
+            -only-testing:"UITests/UITests/$1" -resultBundlePath "$OUT/ui.xcresult" CODE_SIGNING_ALLOWED=NO > "$OUT/ui-$1.log" 2>&1
+        echo "$1: exit $?"
+        grep -E "^ *STEP|error:|^ *no |Test Case.*(passed|failed)" "$OUT/ui-$1.log" | cut -c1-200 | head -20
+        xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-shots" > /dev/null 2>&1
+        python3 - "$OUT/ui-shots" "$SHOTS" <<'PY'
 import json, pathlib, re, shutil, sys
 src, shots = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 listing = src / "manifest.json"
 for test in json.loads(listing.read_text()) if listing.exists() else []:
     for a in test.get("attachments", []):
         name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}.*$|\.\w+$", "", a.get("suggestedHumanReadableName", "picture"))
-        shutil.copy(src / a["exportedFileName"], shots / ("60-" + re.sub(r"[^A-Za-z0-9]+", "-", name) + ".png"))
+        shutil.copy(src / a["exportedFileName"], shots / ("70-" + re.sub(r"[^A-Za-z0-9]+", "-", name) + ".png"))
 PY
+    }
+    finger testUpload
+    grep -E "files|import" "$LOG" | cut -c22-220
+    echo "== better books with a finger, against the stand-in"
+    PORT=18767
+    python3 tests/mock_api.py "$PORT" > "$OUT/mock-finger.log" 2>&1 &
+    MOCK=$!
+    for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:$PORT/health" && break; sleep 0.1; done
+    launch
+    diag "demo?tab=situations"
+    diag "base?url=$(enc "http://127.0.0.1:$PORT")"
+    diag "setkey?value=sk-ant-test-0000-ok"
+    diag "open?kind=situation&index=3"
+    mark; finger testBetterBooks; expect "books suggested|books failed"
+    kill $MOCK 2>/dev/null
 fi
 
 diag machine
