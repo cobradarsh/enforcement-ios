@@ -115,14 +115,14 @@ struct AnotherBookSheet: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(s.title).font(Fonts.title(26)).foregroundStyle(t.title).fixedSize(horizontal: false, vertical: true)
                             Text(s.text).font(Fonts.quote(16)).foregroundStyle(t.soft).lineSpacing(3).lineLimit(4).fixedSize(horizontal: false, vertical: true)
-                            Text("Your description goes along as it is. The plan you have stays where it is.").font(Fonts.body(15)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
+                            Text(s.rounds.isEmpty ? "Your description goes along as it is." : "Your description goes along as it is. The plan you have stays where it is.").font(Fonts.body(15)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
                         }
+                        Text("A new book").font(Fonts.heading(18)).foregroundStyle(t.title)
+                        UploadCard(situation: s)
                         if !others.isEmpty {
-                            Text("Which book?").font(Fonts.heading(18)).foregroundStyle(t.title)
+                            Text("Or one you have").font(Fonts.heading(18)).foregroundStyle(t.title)
                             ForEach(others) { b in BookChoice(book: b, on: book == b.id, line: there(s, b.id) == nil ? nil : "Has this situation already") { book = b.id } }
                         }
-                        Text(others.isEmpty ? "Add the other book" : "Not in your library yet?").font(Fonts.heading(18)).foregroundStyle(t.title)
-                        UploadCard(situation: s)
                     }
                     .padding(18)
                 }
