@@ -5,38 +5,54 @@ import UIKit
 enum Paths {
     static let support: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let dir = base.appendingPathComponent("Vastra", isDirectory: true)
+        let dir = base.appendingPathComponent("Enforcement", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }()
 
     static let caches: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    static var stateFile: URL { support.appendingPathComponent("vastra.json") }
-    /// Pictures for the demo data (drawn by the app, never mixed with the owner's own).
-    static var demo: URL { caches.appendingPathComponent("vastra-demo", isDirectory: true) }
+    /// The books with everything taken from them.
+    static var library: URL { support.appendingPathComponent("Library", isDirectory: true) }
+    /// Invented sample data for the test hooks, never mixed with the owner's own.
+    static var demo: URL { caches.appendingPathComponent("en-demo", isDirectory: true) }
+
+    /// A folder for one-off files, made on demand.
+    static func scratch(_ name: String) -> URL {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent(name + "-" + UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+        return u
+    }
 }
 
 enum Pref {
-    static let model = "vs.model"
-    /// Set once a saved choice of model has moved on to its 5.6 version.
-    static let renewed56 = "vs.model.renewed56"
-    static let workspace = "vs.workspace"
-    static let keyHeader = "vs.keyHeader"
-    static let theme = "vs.theme"
-    static let learn = "vs.learnFromChecks"
-    static let seenWelcome = "vs.seenWelcome"
+    /// Who reads the pages, who writes the analysis and the plan, who answers questions.
+    static let reader = "en.model.reader"
+    static let writer = "en.model.writer"
+    static let asker = "en.model.asker"
+    static let workspace = "en.workspace"
+    static let keyHeader = "en.keyHeader"
+    static let theme = "en.theme"
+    static let font = "en.read.font"
+    static let size = "en.read.size"
+    static let spacing = "en.read.spacing"
+    static let turn = "en.read.turn"
+    static let lock = "en.lock"
+    static let retention = "en.run.retention"
+    static let drawings = "en.run.drawings"
+    static let spend = "en.spend"
 
     static var d: UserDefaults { .standard }
 
     static func register() {
-        d.register(defaults: [model: ClaudeModel.default, workspace: "", keyHeader: false, theme: Palette.defaultID, learn: true])
-        ClaudeModel.renewChoice(in: d, key: model, done: renewed56)
+        d.register(defaults: [reader: ClaudeModel.default, writer: ClaudeModel.default, asker: ClaudeModel.default,
+                              workspace: "", keyHeader: false, theme: Palette.defaultID,
+                              font: "serif", size: 19.0, spacing: 1.35, lock: false, retention: true, drawings: true])
     }
 }
 
 /// The Claude API key lives in the Keychain, on this device only.
 enum Keychain {
-    static let service = "com.cobradarsh.vastra"
+    static let service = "com.cobradarsh.enforcement"
     static let claudeKey = "claude-api-key"
 
     static func set(_ value: String?, for account: String) {

@@ -1,75 +1,101 @@
 import Foundation
 
-/// The app's colour themes: the owner's eight six-colour palettes (by @pengsonal, the same ones behind the Miso
-/// icon themes, hence the same names). Each keeps its six colours as given and says which one plays which part.
+/// The app's reading themes. Colours are kept quiet on purpose: soft light or warm dark pages, text that stands out
+/// without glaring, and one calm accent. The contrast of each is checked in the tests (`worstContrast`).
 struct Palette: Identifiable, Equatable {
     let id: String
     let name: String
     let mood: String
-    /// The six colours, darkest first, as in the owner's pictures.
-    let swatches: [String]
+    let isDark: Bool
     let bg: String
+    /// Cards.
     let surface: String
+    /// Buttons and fields on a card.
     let raised: String
-    let soft: String
+    let line: String
+    /// Large titles; the same as `text` except where a theme wants them brighter.
+    let title: String
     let text: String
+    /// Secondary text.
+    let soft: String
     let accent: String
+    let onAccent: String
     let accent2: String
-    /// The two lights behind the screens (left and right), like the glows in the palette pictures.
-    let glowA: String
-    let glowB: String
+    let good: String
+    let warn: String
+    let bad: String
+    /// No glows and no glass: plain surfaces, like paper or a switched-off screen.
+    let flat: Bool
+    /// Serif type in the whole app.
+    let serif: Bool
 
     static let all: [Palette] = [
-        Palette(id: "dusk", name: "Dusk", mood: "Indigo & amber",
-                swatches: ["#1A1A1F", "#2D2B55", "#6A5ACD", "#A678B9", "#F0D9B5", "#F4A62A"],
-                bg: "#1A1A1F", surface: "#2D2B55", raised: "#6A5ACD", soft: "#A678B9", text: "#F0D9B5",
-                accent: "#F4A62A", accent2: "#6A5ACD", glowA: "#F4A62A", glowB: "#6A5ACD"),
-        Palette(id: "slate", name: "Slate", mood: "Graphite & neon rose",
-                swatches: ["#121212", "#1F2937", "#334155", "#64748B", "#F1F5F9", "#EC4899"],
-                bg: "#121212", surface: "#1F2937", raised: "#334155", soft: "#64748B", text: "#F1F5F9",
-                accent: "#EC4899", accent2: "#64748B", glowA: "#EC4899", glowB: "#64748B"),
-        Palette(id: "harbor", name: "Harbor", mood: "Navy & ember",
-                swatches: ["#0B132B", "#1C2541", "#3A506B", "#5BC0DE", "#F4D6B0", "#D97706"],
-                bg: "#0B132B", surface: "#1C2541", raised: "#3A506B", soft: "#5BC0DE", text: "#F4D6B0",
-                accent: "#D97706", accent2: "#5BC0DE", glowA: "#D97706", glowB: "#5BC0DE"),
-        Palette(id: "moss", name: "Moss", mood: "Forest & bone",
-                swatches: ["#0F1F17", "#1E3A2E", "#3E5A3F", "#6B7F67", "#C7CBB8", "#3D4337"],
-                bg: "#0F1F17", surface: "#1E3A2E", raised: "#3E5A3F", soft: "#6B7F67", text: "#C7CBB8",
-                accent: "#C7CBB8", accent2: "#6B7F67", glowA: "#6B7F67", glowB: "#3E5A3F"),
-        Palette(id: "velvet", name: "Velvet", mood: "Plum & coral",
-                swatches: ["#1A0F2E", "#3B1B4F", "#7A2E6F", "#D6598F", "#F4D7D4", "#FF6B6B"],
-                bg: "#1A0F2E", surface: "#3B1B4F", raised: "#7A2E6F", soft: "#D6598F", text: "#F4D7D4",
-                accent: "#FF6B6B", accent2: "#D6598F", glowA: "#FF6B6B", glowB: "#D6598F"),
-        Palette(id: "mocha", name: "Mocha", mood: "Espresso & latte",
-                swatches: ["#1A120E", "#3A2418", "#6B4A2E", "#A88462", "#D5C4AE", "#4A4A46"],
-                bg: "#1A120E", surface: "#3A2418", raised: "#6B4A2E", soft: "#A88462", text: "#D5C4AE",
-                accent: "#A88462", accent2: "#6B4A2E", glowA: "#A88462", glowB: "#6B4A2E"),
-        Palette(id: "lagoon", name: "Lagoon", mood: "Teal & rust",
-                swatches: ["#0A0F14", "#0F3D3E", "#2E6F73", "#7FB3B8", "#EADCC8", "#C6601F"],
-                bg: "#0A0F14", surface: "#0F3D3E", raised: "#2E6F73", soft: "#7FB3B8", text: "#EADCC8",
-                accent: "#C6601F", accent2: "#7FB3B8", glowA: "#C6601F", glowB: "#2E6F73"),
-        Palette(id: "jade", name: "Jade", mood: "Jade & bronze",
-                swatches: ["#0B0F0D", "#1F2A1F", "#3E5A3F", "#8CA98C", "#D9C7A3", "#B08D57"],
-                bg: "#0B0F0D", surface: "#1F2A1F", raised: "#3E5A3F", soft: "#8CA98C", text: "#D9C7A3",
-                accent: "#B08D57", accent2: "#8CA98C", glowA: "#B08D57", glowB: "#8CA98C"),
+        Palette(id: "night", name: "Night", mood: "Warm charcoal & gold", isDark: true,
+                bg: "#17140F", surface: "#211D17", raised: "#2D2820", line: "#3B352B",
+                title: "#F2E9D8", text: "#E6DCC8", soft: "#ADA28F",
+                accent: "#D9B36C", onAccent: "#1B160D", accent2: "#93AB9D",
+                good: "#9BBF8A", warn: "#E3B765", bad: "#E59482", flat: false, serif: false),
+        Palette(id: "oled", name: "OLED", mood: "Black & white", isDark: true,
+                bg: "#000000", surface: "#0D0D0D", raised: "#1B1B1B", line: "#2B2B2B",
+                title: "#FFFFFF", text: "#E6E6E6", soft: "#A8A8A8",
+                accent: "#FFFFFF", onAccent: "#000000", accent2: "#BDBDBD",
+                good: "#DCDCDC", warn: "#C6C6C6", bad: "#F5F5F5", flat: true, serif: false),
+        Palette(id: "kindle", name: "Kindle", mood: "Paper & ink", isDark: false,
+                bg: "#F3EEE1", surface: "#FAF6EC", raised: "#E8E1D0", line: "#D3CAB6",
+                title: "#26221B", text: "#26221B", soft: "#5F584B",
+                accent: "#2B261E", onAccent: "#F9F5EA", accent2: "#6A6253",
+                good: "#3F3A30", warn: "#5A5344", bad: "#26221B", flat: true, serif: true),
+        Palette(id: "paper", name: "Paper", mood: "Clean light & teal", isDark: false,
+                bg: "#FAF9F6", surface: "#FFFFFF", raised: "#EFEDE8", line: "#E0DDD6",
+                title: "#23262A", text: "#2E3135", soft: "#63676D",
+                accent: "#12595C", onAccent: "#FFFFFF", accent2: "#8A5A2B",
+                good: "#2F6B3F", warn: "#855700", bad: "#A5352B", flat: false, serif: false),
+        Palette(id: "sepia", name: "Sepia", mood: "Old paper & leather", isDark: false,
+                bg: "#F4E7CD", surface: "#FBF2DE", raised: "#EADBBC", line: "#D9C8A3",
+                title: "#33250F", text: "#3B2C1A", soft: "#6B573E",
+                accent: "#7A4A1E", onAccent: "#FFF6E4", accent2: "#5A6737",
+                good: "#4A5E2E", warn: "#7F5000", bad: "#96392A", flat: false, serif: false),
+        Palette(id: "sage", name: "Sage", mood: "Soft green, easy on the eyes", isDark: false,
+                bg: "#E5ECDF", surface: "#F0F5EB", raised: "#D5DFCD", line: "#C3CFB9",
+                title: "#1E2924", text: "#24302A", soft: "#4F5E4E",
+                accent: "#2F5D45", onAccent: "#F4F8F0", accent2: "#75562A",
+                good: "#2F5D3C", warn: "#724F00", bad: "#94382C", flat: false, serif: false),
+        Palette(id: "slate", name: "Slate", mood: "Cool dusk & soft blue", isDark: true,
+                bg: "#12171E", surface: "#1A212B", raised: "#252E3A", line: "#333E4C",
+                title: "#E8EDF3", text: "#D9E0E8", soft: "#9BA8B6",
+                accent: "#8FB4DE", onAccent: "#0E1722", accent2: "#C5AE88",
+                good: "#93BF9F", warn: "#DDB56B", bad: "#E8988E", flat: false, serif: false),
+        Palette(id: "ember", name: "Ember", mood: "Very dim, for the last pages of the day", isDark: true,
+                bg: "#0E0906", surface: "#160F0A", raised: "#20170F", line: "#302419",
+                title: "#E3B67A", text: "#DBAA6A", soft: "#AB8453",
+                accent: "#E39149", onAccent: "#140C05", accent2: "#BE7452",
+                good: "#B9A35A", warn: "#E3A549", bad: "#E67D55", flat: false, serif: false),
     ]
 
-    static let defaultID = "dusk"
+    static let defaultID = "night"
 
     static func named(_ id: String) -> Palette { all.first { $0.id == id } ?? all[0] }
 
-    /// Text and icons on the accent colour: the background colour, unless that would be hard to read.
-    var onAccent: String {
-        guard let a = RGB(hex: accent), let d = RGB(hex: bg), let t = RGB(hex: text) else { return bg }
-        return a.contrast(with: d) >= a.contrast(with: t) ? bg : text
+    /// The lowest contrast (WCAG) of everything a screen puts on top of each other: text, secondary text, coloured
+    /// words and buttons. 4.5 and above is easy to read.
+    var worstContrast: Double {
+        let onCards = [soft, accent, accent2, good, warn, bad].map { lowest($0, [bg, surface]) }
+        let rest = [textContrast, lowest(soft, [raised]), lowest(onAccent, [accent])]
+        return (onCards + rest).min() ?? 0
     }
 
-    /// The lowest contrast among the pairs the screens rely on (text on the background and on cards, the accent
-    /// button's label): a check for the tests.
-    var worstContrast: Double {
-        guard let b = RGB(hex: bg), let s = RGB(hex: surface), let t = RGB(hex: text), let a = RGB(hex: accent),
-              let on = RGB(hex: onAccent) else { return 0 }
-        let card = b.mix(s, 0.62)
-        return min(t.contrast(with: b), t.contrast(with: card), a.contrast(with: on))
+    /// The lowest contrast of titles and running text on the page, a card or a field. Long reading wants 7 and above.
+    var textContrast: Double {
+        min(lowest(title, [bg, surface, raised]), lowest(text, [bg, surface, raised]))
+    }
+
+    private func lowest(_ front: String, _ backs: [String]) -> Double {
+        guard let f = RGB(hex: front) else { return 0 }
+        var least = 21.0
+        for b in backs {
+            guard let c = RGB(hex: b) else { return 0 }
+            least = min(least, f.contrast(with: c))
+        }
+        return least
     }
 }

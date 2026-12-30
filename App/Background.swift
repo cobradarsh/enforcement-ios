@@ -1,4 +1,5 @@
 import Foundation
+import AVFoundation
 import UIKit
 #if IOS27
 import BackgroundTasks
@@ -17,7 +18,7 @@ enum Machine {
 /// request then runs to its end, shown on the Lock Screen and in the Dynamic Island with a bar and a way to stop it.
 @MainActor
 final class BackgroundTime {
-    /// What the Lock Screen says while the work goes on. Anyone can read it there, so: no place, no occasion.
+    /// What the Lock Screen says while the work goes on. Anyone can read it there, so: no book, no situation.
     struct Shown {
         var title: String
         var subtitle: String
@@ -31,6 +32,9 @@ final class BackgroundTime {
     }
 
     private var id: UIBackgroundTaskIdentifier = .invalid
+    #if !IOS27
+    private var kept = false
+    #endif
     /// The owner stopped it on the Lock Screen (or iOS did) while the app was away.
     private(set) var stopped = false
     #if IOS27
@@ -42,6 +46,13 @@ final class BackgroundTime {
     /// (stopped on the Lock Screen, or by iOS).
     init(_ name: String, shown: Shown? = nil, runsOn: @escaping (Bool) -> Void = { _ in }, stop: @escaping () -> Void = {}) {
         id = UIApplication.shared.beginBackgroundTask(withName: name) { [self] in handBack() }
+        #if !IOS27
+        if shown != nil {
+            kept = true
+            StayAwake.hold()
+            runsOn(true)
+        }
+        #endif
         #if IOS27
         if let s = shown {
             continued = ContinuedTask(s, runsOn: runsOn) { [weak self] in
@@ -70,6 +81,11 @@ final class BackgroundTime {
         #if IOS27
         continued?.finish(ok: ok)
         continued = nil
+        #else
+        if kept {
+            kept = false
+            StayAwake.release()
+        }
         #endif
         handBack()
     }
@@ -81,12 +97,56 @@ final class BackgroundTime {
     }
 }
 
+#if !IOS27
+/// iOS 16 has no "continued" tasks. While a book is being read the app plays silence, mixed with whatever else is
+/// playing, and so may go on when the phone is locked or another app is in front. It stops with the work.
+@MainActor
+enum StayAwake {
+    private static var holders = 0
+    private static var player: AVAudioPlayer?
+
+    static func hold() {
+        holders += 1
+        guard player == nil else { return }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
+        player = try? AVAudioPlayer(data: silence)
+        player?.numberOfLoops = -1
+        player?.volume = 0
+        player?.play()
+        Diag.log("stay awake: \(player?.isPlaying == true)")
+    }
+
+    static func release() {
+        holders = max(0, holders - 1)
+        guard holders == 0 else { return }
+        player?.stop()
+        player = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    }
+
+    /// One second of silence as a WAV file (8 kHz, 16 bit, one channel).
+    private static let silence: Data = {
+        let samples = 8_000
+        var d = Data()
+        func put(_ s: String) { d.append(contentsOf: Array(s.utf8)) }
+        func put32(_ v: Int) { d.append(contentsOf: [UInt8(v & 255), UInt8(v >> 8 & 255), UInt8(v >> 16 & 255), UInt8(v >> 24 & 255)]) }
+        func put16(_ v: Int) { d.append(contentsOf: [UInt8(v & 255), UInt8(v >> 8 & 255)]) }
+        put("RIFF"); put32(36 + samples * 2); put("WAVEfmt "); put32(16); put16(1); put16(1)
+        put32(8_000); put32(16_000); put16(2); put16(16); put("data"); put32(samples * 2)
+        d.append(Data(count: samples * 2))
+        return d
+    }()
+}
+#endif
+
 #if IOS27
 /// One BGContinuedProcessingTask, from asking for it to its end. The work itself never waits for it: when iOS says no
 /// (the simulator, too many at once), the work runs as it always did.
 @MainActor
 final class ContinuedTask {
-    /// "com.cobradarsh.vastra.stylist.", from the identifiers permitted in Info.plist.
+    /// "com.cobradarsh.enforcement.reading.", from the identifiers permitted in Info.plist.
     private static let prefix: String? = {
         let allowed = Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String]
         return allowed?.first { $0.hasSuffix(".*") }.map { String($0.dropLast()) }
