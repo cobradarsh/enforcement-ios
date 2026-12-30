@@ -288,20 +288,20 @@ private struct ScrollingPages: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(pages.indices, id: \.self) { i in
+                    // The page number is the row's only identity: with a second one of its own, iOS 27 jumps to the page after.
+                    ForEach(1..<(pages.count + 1), id: \.self) { n in
                         VStack(alignment: .leading, spacing: 0) {
-                            PageText(page: pages[i], style: style, quote: i + 1 == quotePage ? quote : "", tap: tap)
+                            PageText(page: pages[n - 1], style: style, quote: n == quotePage ? quote : "", tap: tap)
                             HStack(spacing: 10) {
                                 Rectangle().fill(t.line).frame(height: 0.5)
-                                Text("\(i + 1)").font(.system(size: 12, weight: .medium, design: .serif)).foregroundStyle(t.soft)
+                                Text("\(n)").font(.system(size: 12, weight: .medium, design: .serif)).foregroundStyle(t.soft)
                                 Rectangle().fill(t.line).frame(height: 0.5)
                             }
                             .padding(.vertical, 16)
-                            .background(EndMark(line: line) { gone in note(i + 1, gone) })
+                            .background(EndMark(line: line) { gone in note(n, gone) })
                             .contentShape(Rectangle())
                             .onTapGesture(perform: tap)
                         }
-                        .id(i + 1)
                     }
                 }
                 .padding(.horizontal, 24)
