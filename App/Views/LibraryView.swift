@@ -50,6 +50,8 @@ struct LibraryView: View {
 
 /// "Upload": any ebook, document or picture, from Files, Photos or the camera.
 struct UploadCard: View {
+    /// A situation that the new book is meant for: it goes along, and the sheet this card stands on closes.
+    var situation: Situation?
     @EnvironmentObject private var library: Library
     @EnvironmentObject private var router: Router
     @Environment(\.theme) private var t
@@ -95,14 +97,19 @@ struct UploadCard: View {
                 }
                 picked = []
                 loading = false
-                if let id = library.add(pictureFiles: files) { router.added([id]) } else { library.say("The pictures could not be read.") }
-                try? FileManager.default.removeItem(at: dir)
+                take {
+                    defer { try? FileManager.default.removeItem(at: dir) }
+                    if let id = library.add(pictureFiles: files) { return [id] }
+                    library.say("The pictures could not be read.")
+                    return []
+                }
             }
         }
         .fullScreenCover(isPresented: $camera) {
             CameraScan { pages in
                 camera = false
-                if let id = library.add(pictures: pages) { router.added([id]) }
+                guard !pages.isEmpty else { return }
+                take { library.add(pictures: pages).map { [$0] } ?? [] }
             }
             .ignoresSafeArea()
         }
@@ -110,7 +117,20 @@ struct UploadCard: View {
 
     private func choose() {
         FilePicker.show(several: true) { urls in
-            if let l = urls.first(where: { Transfer.isLibrary($0) }) { MeModel.shared.bringIn(l) } else { router.added(library.add(files: urls)) }
+            if let l = urls.first(where: { Transfer.isLibrary($0) }) { MeModel.shared.bringIn(l) } else { take { library.add(files: urls) } }
+        }
+    }
+
+    /// Brings the new books in. The sheet this card stands on has to be gone first: a short book is read in at once, and
+    /// then the next sheet comes by itself.
+    private func take(_ add: @escaping @MainActor () -> [String]) {
+        guard let s = situation else { return router.added(add()) }
+        let router = self.router
+        Task { @MainActor in
+            await FilePicker.settled()
+            router.sheet = nil
+            await FilePicker.settled(bare: true)
+            router.added(add(), for: s)
         }
     }
 }

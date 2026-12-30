@@ -126,6 +126,17 @@ struct CoreTests {
             for s in ["Dry Ropes", "I want to tie a boat.", "You need knots.", "The wrong book."] { check(text.contains(s), "the small request tells: \(s)") }
         } else { check(false, "the small request can't be written") }
         check((try? Answers.books(in: "{\"other_books\":[]}", besides: "T")) == nil, "an answer without a book is an error")
+
+        // The same situation with another book.
+        let now = Date(timeIntervalSince1970: 1_798_600_000)
+        var first = Situation(book: "b", text: "I want to tie a boat.", goal: "It stays", at: now.addingTimeInterval(3_600), created: now.addingTimeInterval(-9_000))
+        if let wrong { first.rounds = [PlanRound(plan: wrong)] }
+        let second = first.with(book: "c", now: now)
+        check(second.book == "c" && second.text == first.text && second.goal == first.goal && second.at == first.at, "the words, the wanted result and the date go along")
+        check(second.id != first.id && second.rounds.isEmpty && second.created == now, "it is a situation of its own, without the old plans")
+        check(second.title == "I want to tie a boat.", "until it has a plan it is called by its own words: \(second.title)")
+        first.at = now.addingTimeInterval(-60)
+        check(first.with(book: "c", now: now).at == nil, "a date that is over stays behind")
     }
 
     /// The rules of structured outputs: every key required, nothing else allowed, no unknown keywords.

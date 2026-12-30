@@ -33,7 +33,7 @@ struct RunSheet: View {
                     if let b = library.book(target.book) {
                         head(b)
                         if target.kind == .book { situation }
-                        if target.kind == .plan { depth(b) }
+                        if target.kind == .plan, !library.notes(b.id).parts.isEmpty { depth(b) }
                         models
                         if target.kind != .review { extras }
                         if let j = engine.anyJob(book: b.id) {
@@ -76,7 +76,7 @@ struct RunSheet: View {
 
     private var hasKey: Bool { library.hasKey || library.testKey != nil }
     private var blocked: Bool {
-        guard let b = library.book(target.book) else { return true }
+        guard let b = library.book(target.book), b.ready else { return true }
         return engine.anyJob(book: b.id) != nil
     }
 
@@ -86,6 +86,7 @@ struct RunSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(b.title).font(Fonts.heading(18)).foregroundStyle(t.title).lineLimit(3)
                 Text("\(b.pages) pages, about \(BookView.short(b.tokens)) tokens").font(Fonts.label(13)).foregroundStyle(t.soft)
+                if let s = target.situation.flatMap({ library.situation($0) }) { Text("For: \(s.title)").font(Fonts.strong(14)).foregroundStyle(t.accent).lineLimit(3) }
             }
             Spacer(minLength: 0)
         }
@@ -200,7 +201,8 @@ struct RunSheet: View {
         } else {
             r.notes = notes.parts.count * 4_500
         }
-        r.report = target.kind == .book
+        // A book that has not been analysed gets its analysis along with the plan.
+        r.report = target.kind == .book || (reads && notes.report == nil)
         r.plan = target.kind != .book || !text.trimmed.isEmpty
         if target.kind != .review {
             r.retention = retention

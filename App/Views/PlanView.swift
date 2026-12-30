@@ -27,7 +27,12 @@ struct PlanView: View {
                         } else if job == nil {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("No plan yet").font(Fonts.heading(19)).foregroundStyle(t.title)
-                                Button("Make the plan") { router.sheet = .run(RunTarget(kind: .plan, book: b.id, situation: id)) }.buttonStyle(MainButton())
+                                if b.ready {
+                                    Button("Make the plan") { router.sheet = .run(RunTarget(kind: .plan, book: b.id, situation: id)) }.buttonStyle(MainButton())
+                                } else {
+                                    Text("The book is not read in yet. The plan can be made as soon as it is.").font(Fonts.body(15)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
+                                    Button("Show the book") { router.show(.book(b.id)) }.buttonStyle(QuietButton())
+                                }
                             }
                             .card(padding: 18)
                         }
@@ -43,7 +48,8 @@ struct PlanView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button { editing = true } label: { Label("Edit the situation", systemImage: "pencil") }
-                        Button { router.sheet = .run(RunTarget(kind: .plan, book: b.id, situation: id)) } label: { Label("New plan", systemImage: "arrow.clockwise") }.disabled(job != nil)
+                        Button { router.sheet = .run(RunTarget(kind: .plan, book: b.id, situation: id)) } label: { Label("New plan", systemImage: "arrow.clockwise") }.disabled(job != nil || !b.ready)
+                        Button { router.sheet = .another(id) } label: { Label("Use with another book", systemImage: "books.vertical") }
                         if let r = s.rounds[safe: n] { ShareLink(item: PlanText.plain(s, b, r.plan)) { Label("Share the plan", systemImage: "square.and.arrow.up") } }
                         Button(role: .destructive) { deleting = true } label: { Label("Delete", systemImage: "trash") }
                     } label: { Image(systemName: "ellipsis.circle") }
@@ -227,6 +233,8 @@ struct BetterBooks: View {
                 }
                 .buttonStyle(QuietButton())
             }
+            // Once one of them is there, or when a better one is in the library anyway.
+            Button { router.sheet = .another(situation.id) } label: { Label("Use this situation with another book", systemImage: "books.vertical") }.buttonStyle(QuietButton())
         }
         .card(tint: t.accent2)
     }

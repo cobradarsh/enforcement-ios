@@ -70,6 +70,98 @@ struct SituationRow: View {
     }
 }
 
+/// One book of a list to choose from.
+struct BookChoice: View {
+    @EnvironmentObject private var library: Library
+    @Environment(\.theme) private var t
+    let book: Book
+    let on: Bool
+    /// Instead of whether it is analysed.
+    var line: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button { Haptic.tap(); action() } label: {
+            HStack(spacing: 12) {
+                BookCover(book: book, width: 38)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(book.title).font(Fonts.strong(15)).foregroundStyle(t.text).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(line ?? (library.notes(book.id).report == nil ? "\(book.pages) pages, not analysed yet" : "Analysed")).font(Fonts.label(13)).foregroundStyle(t.soft)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 21)).foregroundStyle(on ? t.accent : t.soft)
+            }
+            .card(padding: 12)
+        }
+        .buttonStyle(RowButton())
+    }
+}
+
+/// A situation that is described already, with another book: one from the library, or one that is uploaded now.
+struct AnotherBookSheet: View {
+    @EnvironmentObject private var library: Library
+    @EnvironmentObject private var router: Router
+    @Environment(\.theme) private var t
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var book = ""
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if let s = library.situation(id) {
+                    let others = library.books.filter { $0.ready && $0.id != s.book }
+                    VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(s.title).font(Fonts.title(26)).foregroundStyle(t.title).fixedSize(horizontal: false, vertical: true)
+                            Text(s.text).font(Fonts.quote(16)).foregroundStyle(t.soft).lineSpacing(3).lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                            Text("Your description goes along as it is. The plan you have stays where it is.").font(Fonts.body(15)).foregroundStyle(t.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if !others.isEmpty {
+                            Text("Which book?").font(Fonts.heading(18)).foregroundStyle(t.title)
+                            ForEach(others) { b in BookChoice(book: b, on: book == b.id, line: there(s, b.id) == nil ? nil : "Has this situation already") { book = b.id } }
+                        }
+                        Text(others.isEmpty ? "Add the other book" : "Not in your library yet?").font(Fonts.heading(18)).foregroundStyle(t.title)
+                        UploadCard(situation: s)
+                    }
+                    .padding(18)
+                }
+            }
+            .screen()
+            .navigationTitle("Another book")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .safeAreaInset(edge: .bottom) {
+                if !book.isEmpty {
+                    Button("Go on") { go() }
+                        .buttonStyle(MainButton())
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(BottomBar())
+                }
+            }
+        }
+    }
+
+    /// The same words with that book, when they are there already.
+    private func there(_ s: Situation, _ book: String) -> Situation? { library.situations(of: book).first { $0.text == s.text } }
+
+    private func go() {
+        guard let s = library.situation(id), library.book(book) != nil else { return }
+        if let old = there(s, book) {
+            dismiss()
+            router.show(.situation(old.id))
+            return
+        }
+        let new = s.with(book: book)
+        library.add(new)
+        dismiss()
+        router.show(.situation(new.id))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            router.sheet = .run(RunTarget(kind: .plan, book: new.book, situation: new.id))
+        }
+    }
+}
+
 /// A situation for a book that is already here.
 struct NewSituationSheet: View {
     @EnvironmentObject private var library: Library
@@ -99,21 +191,7 @@ struct NewSituationSheet: View {
                     Field("What would be a good result? (optional)", text: $goal, lines: 2)
                     WhenRow(dated: $dated, at: $at).card(padding: 14)
                     Text("Which book?").font(Fonts.heading(18)).foregroundStyle(t.title)
-                    ForEach(library.books.filter { $0.ready }) { b in
-                        Button { Haptic.tap(); book = b.id } label: {
-                            HStack(spacing: 12) {
-                                BookCover(book: b, width: 38)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(b.title).font(Fonts.strong(15)).foregroundStyle(t.text).lineLimit(2).multilineTextAlignment(.leading)
-                                    Text(library.notes(b.id).report == nil ? "\(b.pages) pages, not analysed yet" : "Analysed").font(Fonts.label(13)).foregroundStyle(t.soft)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: book == b.id ? "checkmark.circle.fill" : "circle").font(.system(size: 21)).foregroundStyle(book == b.id ? t.accent : t.soft)
-                            }
-                            .card(padding: 12)
-                        }
-                        .buttonStyle(RowButton())
-                    }
+                    ForEach(library.books.filter { $0.ready }) { b in BookChoice(book: b, on: book == b.id) { book = b.id } }
                 }
                 .padding(18)
             }

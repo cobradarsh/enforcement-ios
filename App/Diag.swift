@@ -208,6 +208,7 @@ enum Diag {
             case "situation": router.sheet = .newSituation(book: nil, text: a["text"] ?? "")
             case "plan": if let s { router.sheet = .run(RunTarget(kind: .plan, book: s.book, situation: s.id)) }
             case "outcome": if let s { router.sheet = .outcome(s.id) }
+            case "another": if let s = library.situations[safe: Int(a["s"] ?? "0") ?? 0] { router.sheet = .another(s.id) }
             case "enforce": if let s { router.sheet = .enforce(s.id) }
             case "remind": if let s, let m = s.rounds.last?.plan.moves.first { router.sheet = .remind(situation: s.id, move: m.id) }
             case "looks": router.sheet = .looks

@@ -59,6 +59,17 @@ enum FilePicker {
         }
     }
 
+    /// Waits until no window is opening or closing any more (`bare`: until nothing stands on the main screen), three
+    /// seconds at most. What is closed or opened while something else still moves, iOS may drop.
+    static func settled(bare: Bool = false) async {
+        // What was told to close a moment ago begins to at the next update of the screen.
+        try? await Task.sleep(nanoseconds: 120_000_000)
+        for _ in 0..<60 {
+            if let t = front(), !t.isBeingDismissed, !t.isBeingPresented, !bare || t.presentingViewController == nil { return }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+    }
+
     private final class Choice: NSObject, UIDocumentPickerDelegate {
         private let done: ([URL]) -> Void
         init(_ done: @escaping ([URL]) -> Void) { self.done = done }

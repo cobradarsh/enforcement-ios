@@ -189,6 +189,11 @@ struct Situation: Codable, Identifiable, Equatable {
         let first = text.split(separator: "\n").first.map(String.init) ?? text
         return first.count > 60 ? String(first.prefix(58)) + "…" : first
     }
+
+    /// The same situation for another book: the words, the wanted result, and the date if it is still ahead. No plans.
+    func with(book: String, now: Date = Date()) -> Situation {
+        Situation(book: book, text: text, goal: goal, at: at.flatMap { $0 > now ? $0 : nil }, created: now)
+    }
 }
 
 /// "Enforce it": a move with a time, and what became of it.

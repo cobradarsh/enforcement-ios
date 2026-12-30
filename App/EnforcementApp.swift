@@ -99,6 +99,8 @@ struct RunTarget: Equatable {
 enum Sheet: Identifiable, Equatable {
     case run(RunTarget)
     case newSituation(book: String?, text: String)
+    /// A situation, to be used with another book.
+    case another(String)
     case outcome(String)
     case enforce(String)
     case remind(situation: String, move: String)
@@ -109,6 +111,7 @@ enum Sheet: Identifiable, Equatable {
         switch self {
         case .run(let r): return "run\(r.kind.rawValue)\(r.book)\(r.situation ?? "")"
         case .newSituation(let b, _): return "new" + (b ?? "")
+        case .another(let s): return "another" + s
         case .outcome(let s): return "outcome" + s
         case .enforce(let s): return "enforce" + s
         case .remind(let s, let m): return "remind" + s + m
@@ -160,9 +163,15 @@ final class Router: ObservableObject {
         tab = MainTab(rawValue: url.host ?? "") ?? .library
     }
 
-    /// New books: show the first of them when it is alone, so that one can see it being read in.
-    func added(_ ids: [String]) {
+    /// New books: show the first of them when it is alone, so that one can see it being read in. A situation that was to
+    /// be used with them goes to each.
+    func added(_ ids: [String], for situation: Situation? = nil) {
         guard !ids.isEmpty else { return }
+        if let s = situation {
+            for id in ids { Library.shared.add(s.with(book: id)) }
+            if ids.count > 1 { Library.shared.say("Your situation goes with all \(ids.count) of them.") }
+            Diag.log("situation carried to new books \(ids.count)")
+        }
         tab = .library
         libraryPath = ids.count == 1 ? [.book(ids[0])] : []
         opens = ids.count == 1 ? ids[0] : nil
@@ -172,9 +181,15 @@ final class Router: ObservableObject {
         Haptic.success()
         if opens == id, sheet == nil, cover == nil, libraryPath == [.book(id)], tab == .library {
             // Straight on to the choice of models and the situation: that is what one adds a book for.
-            sheet = .run(RunTarget(kind: .book, book: id))
+            analyse(id)
         }
         opens = nil
+    }
+
+    /// The sheet before a book is read for the first time. When a situation waits for this book, its plan is made as well.
+    func analyse(_ book: String) {
+        let waiting = Library.shared.situations(of: book).first { $0.rounds.isEmpty }
+        sheet = .run(RunTarget(kind: waiting == nil ? .book : .plan, book: book, situation: waiting?.id))
     }
 
     func push(_ route: Route) {
@@ -309,7 +324,7 @@ struct RouteView: View {
     var body: some View {
         switch route {
         case .book(let id): BookView(id: id)
-        case .situation(let id): PlanView(id: id)
+        case .situation(let id): PlanView(id: id).id(id)
         case .retention(let id): RetentionView(id: id)
         case .ask(let id): AskView(id: id)
         }
@@ -323,6 +338,7 @@ struct SheetView: View {
         switch sheet {
         case .run(let r): RunSheet(target: r)
         case .newSituation(let b, let text): NewSituationSheet(book: b, text: text)
+        case .another(let s): AnotherBookSheet(id: s)
         case .outcome(let s): OutcomeSheet(id: s)
         case .enforce(let s): EnforceSheet(id: s)
         case .remind(let s, let m): RemindSheet(situation: s, move: m)

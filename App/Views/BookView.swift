@@ -19,16 +19,16 @@ struct BookView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         head(b).id("top")
                         if let i = library.imports[id] { importing(b, i) }
-                        if let j = engine.job(book: id) { JobCard(job: j) }
+                        if let j = engine.anyJob(book: id) { JobCard(job: j) }
                         if b.ready { actions(b, notes) }
                         if let r = notes.report {
                             ReportView(book: b, report: r)
-                        } else if b.ready, engine.job(book: id) == nil {
+                        } else if b.ready, engine.anyJob(book: id) == nil {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Not analysed yet").font(Fonts.heading(19)).foregroundStyle(t.title)
                                 Text("Claude reads every page and brings back the ideas that can be acted on, how to do them, and when. Describe a situation as well and you get a plan for it.")
                                     .font(Fonts.body(16)).foregroundStyle(t.text).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-                                Button("Analyse this book") { router.sheet = .run(RunTarget(kind: .book, book: id)) }.buttonStyle(MainButton())
+                                Button("Analyse this book") { router.analyse(id) }.buttonStyle(MainButton())
                             }
                             .card(padding: 18)
                         }

@@ -159,6 +159,7 @@ if part screens; then
     diag "open?kind=situation&index=1"; shot 23-plan-review 2
     diag "open?kind=situation&index=2"; shot 23b-wrong-book 2; diag "scroll?to=books"; shot 23c-better-books 1.5
     diag "open?kind=situation&index=3"; diag "scroll?to=books"; shot 23d-better-books-ask 2
+    diag "sheet?name=another&s=2"; shot 23e-another-book 2; diag dismiss 1
     diag "open?kind=cue&index=0"; shot 24-cue-card 2; diag dismiss 1
     diag "sheet?name=outcome"; shot 25-outcome 2; diag dismiss 1
     diag "sheet?name=enforce"; shot 26-enforce-sheet 2; diag dismiss 1
@@ -307,6 +308,17 @@ PY
     diag "setkey?value=sk-ant-test-0000-ok"
     diag "open?kind=situation&index=3"
     mark; finger testBetterBooks; expect "books suggested|books failed"
+    echo "== the situation with another book: one from the library, one that is uploaded"
+    diag dismiss 1; diag "open?kind=situation&index=2"
+    mark; finger testAnotherBook; expect "job done|job failed"; diag state; expect state
+    diag dismiss 1; diag "open?kind=situation&index=3"
+    mark; finger testAnotherUpload; expect "situation carried"; diag state; expect state
+    # A picture with a page of text on it, as if photographed.
+    diag dismiss 1; diag "demo?tab=situations"; diag "open?kind=reader&index=0&page=1"; sleep 2
+    xcrun simctl io "$DEV" screenshot "$OUT/page.png" > /dev/null 2>&1
+    xcrun simctl addmedia "$DEV" "$OUT/page.png" || echo "the picture did not go into Photos"
+    diag dismiss 1; diag "open?kind=situation&index=2"
+    mark; finger testAnotherPhoto; expect "situation carried"; expect "import"; diag state; expect state
     kill $MOCK 2>/dev/null
 fi
 

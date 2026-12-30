@@ -11,7 +11,8 @@ page of it. Describe a situation (optional), and you get what the book says you 
   compared with the text on the phone; one that is not in the book is not shown as a quote.
 - **Situation.** A plan: what is going on, 4 to 8 moves with steps, words to say, the moment, its signs, what to do if it
   fails, mistakes to avoid, and a cue card. When it is the wrong book, the plan says so and names three that fit.
-  Afterwards "What happened?" makes the next plan.
+  The same situation can be used with another book, one from the library or a new one. Afterwards "What happened?" makes
+  the next plan.
 - **Enforce.** Moves become reminders; "Did you do it?" keeps the score.
 - **Retention.** The crux as keywords and absurd moving pictures after Harry Lorayne and Tony Buzan: a story chain,
   number pegs, a memory walk, a mind map, first letters, and tests after 10 minutes, a day, a week, a month, six months.
