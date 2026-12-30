@@ -278,6 +278,8 @@ private struct ScrollingPages: View {
                                 Rectangle().fill(t.line).frame(height: 0.5)
                             }
                             .padding(.vertical, 16)
+                            .contentShape(Rectangle())
+                            .onTapGesture(perform: tap)
                         }
                         .id(i + 1)
                         .onAppear { seen.insert(i + 1); tell() }
@@ -289,7 +291,6 @@ private struct ScrollingPages: View {
             }
             // The bars lie over the text; a page that is jumped to starts below them.
             .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 54) }
-            .onTapGesture(perform: tap)
             .onAppear { if jump.page > 1 { reach(jump.page, proxy) } }
             .onChange(of: jump.turn) { _ in reach(jump.page, proxy) }
         }
@@ -354,7 +355,7 @@ private struct PageText: UIViewRepresentable {
             tap()
         }
 
-        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { !(other is UITapGestureRecognizer) }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }
 
