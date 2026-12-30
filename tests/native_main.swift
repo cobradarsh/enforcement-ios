@@ -84,7 +84,7 @@ struct NativeTest {
 
         print("Archives (\(String(cString: bn_archive_version())))")
         let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("native-\(ProcessInfo.processInfo.processIdentifier)")
-        for name in ["comic.cbt", "comic.7z", "comic.cbz", "comic5.rar", "comic4.rar", "solid5.rar"] {
+        for name in ["comic.cbt", "comic.7z", "comic.cbz", "comic5.rar", "comic4.rar", "solid5.rar", "solid4.rar"] {
             guard there(name) else { print("  --    \(name) could not be made on the fixture machine"); continue }
             do {
                 let pages = ArchiveReader.inReadingOrder(try ArchiveReader.names(at(name)).filter { $0.hasSuffix(".png") })
@@ -96,9 +96,9 @@ struct NativeTest {
         }
         let evil = try ArchiveReader.extract(at("evil.tar"), to: temporary.appendingPathComponent("evil")) { _ in true }
         check(evil.count == 1 && evil[0].file.path.hasPrefix(temporary.path) && evil[0].name.contains(".."), "a name with ../ stays in the folder: \(evil.map(\.name))")
-        if there("locked.rar") {
-            do { _ = try ArchiveReader.extract(at("locked.rar"), to: temporary.appendingPathComponent("locked")) { _ in true }; check(false, "a password is noticed") }
-            catch { check(error as? BookProblem == .needsPassword, "a password is noticed: \(error)") }
+        for name in ["locked.rar", "hidden.rar", "locked4.rar"] where there(name) {
+            do { _ = try ArchiveReader.extract(at(name), to: temporary.appendingPathComponent(name)) { _ in true }; check(false, "\(name): the password is noticed") }
+            catch { check(error as? BookProblem == .needsPassword, "\(name): the password is noticed (\(error))") }
         }
         do { _ = try ArchiveReader.names(at("cut.7z")); check(false, "a cut 7z is refused") } catch { check(error as? BookProblem == .damaged, "a cut 7z is refused") }
         try? FileManager.default.removeItem(at: temporary)

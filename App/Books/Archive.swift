@@ -35,7 +35,7 @@ enum ArchiveReader {
             while true {
                 let got = bn_archive_read(archive, buffer, size)
                 if got == 0 { break }
-                guard got > 0 else { throw BookProblem.damaged }
+                guard got > 0 else { throw got == -2 ? BookProblem.needsPassword : BookProblem.damaged }
                 total += got
                 guard total <= sizeLimit else { throw BookProblem.tooLarge }
                 try handle.write(contentsOf: Data(bytesNoCopy: buffer, count: got, deallocator: .none))
@@ -68,6 +68,7 @@ enum ArchiveReader {
                 if path.hasPrefix("__MACOSX/") || (path as NSString).lastPathComponent.hasPrefix("._") { continue }
                 try visit(path, locked != 0, archive)
             case 0: return
+            case -2: throw BookProblem.needsPassword
             default: throw BookProblem.damaged
             }
         }

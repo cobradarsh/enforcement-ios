@@ -112,7 +112,12 @@ echo "read me" > comic/info.txt
 (cd comic && tar -cf "$OUT/comic.cbt" . && 7z a -bd "$OUT/comic.7z" . > /dev/null && zip -qr "$OUT/comic.cbz" .)
 if command -v rar > /dev/null; then
     (cd comic && rar a -r -idq -ma5 "$OUT/comic5.rar" . && { rar a -r -idq -ma4 "$OUT/comic4.rar" . || rm -f "$OUT/comic4.rar"; })
-    (cd comic && rar a -r -idq -ma5 -s -m5 "$OUT/solid5.rar" . && rar a -r -idq -pgeheim "$OUT/locked.rar" .)
+    (cd comic && rar a -r -idq -ma5 -s -m5 "$OUT/solid5.rar" . && rar a -r -idq -pgeheim "$OUT/locked.rar" . && rar a -r -idq -hpgeheim "$OUT/hidden.rar" .)
+fi
+# RAR 7 no longer writes the older RAR4, which most CBR files still are; version 6 from the maker's site does.
+if [ ! -f "$OUT/comic4.rar" ] && curl -fsSL --retry 3 -o rar6.tar.gz https://www.rarlab.com/rar/rarlinux-x64-624.tar.gz && tar -xzf rar6.tar.gz; then
+    RAR6="$PWD/rar/rar"
+    (cd comic && "$RAR6" a -r -idq -ma4 -m5 "$OUT/comic4.rar" . && "$RAR6" a -r -idq -ma4 -s -m5 "$OUT/solid4.rar" . && "$RAR6" a -r -idq -ma4 -pgeheim "$OUT/locked4.rar" .) || true
 fi
 head -c 900 "$OUT/comic.7z" > "$OUT/cut.7z"
 mkdir evil && echo "out" > evil/x.txt

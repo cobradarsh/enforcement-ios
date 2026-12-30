@@ -263,6 +263,8 @@ struct Libarchive {
     const char *(*name)(struct archive_entry *) = nullptr;
     unsigned short (*kind)(struct archive_entry *) = nullptr;
     int (*encrypted)(struct archive_entry *) = nullptr;
+    int (*anyEncrypted)(struct archive *) = nullptr;
+    const char *(*error)(struct archive *) = nullptr;
     const char *(*version)(void) = nullptr;
     bool ready = false;
 
@@ -284,6 +286,8 @@ struct Libarchive {
         find(library, "archive_entry_pathname", name);
         find(library, "archive_entry_filetype", kind);
         find(library, "archive_entry_is_encrypted", encrypted);
+        find(library, "archive_read_has_encrypted_entries", anyEncrypted);
+        find(library, "archive_error_string", error);
         find(library, "archive_version_string", version);
         ready = make && filters && formats && open && next && read && release && name && kind;
     }
@@ -292,6 +296,14 @@ struct Libarchive {
 const Libarchive &library() {
     static const Libarchive shared;
     return shared;
+}
+
+// Some kinds of archive only show that they are locked by failing; the reason then says so.
+bool needs_password(struct archive *reader) {
+    const Libarchive &lib = library();
+    const char *why = lib.error ? lib.error(reader) : nullptr;
+    if (why && (strcasestr(why, "encrypt") || strcasestr(why, "password") || strcasestr(why, "passphrase"))) return true;
+    return lib.anyEncrypted && lib.anyEncrypted(reader) > 0;
 }
 
 } // namespace
@@ -326,7 +338,7 @@ int bn_archive_next(bn_archive *a, const char **name, int *is_file, int *locked)
     int tries = 0;
     do state = lib.next(a->reader, &entry); while (state == -10 && ++tries < 100);
     if (state == 1) return 0;
-    if (state < -20 || state == -10 || !entry) return -1;
+    if (state < -20 || state == -10 || !entry) return needs_password(a->reader) ? -2 : -1;
     *name = lib.name8 ? lib.name8(entry) : nullptr;
     if (!*name) *name = lib.name(entry);
     if (!*name) *name = "";
@@ -335,7 +347,10 @@ int bn_archive_next(bn_archive *a, const char **name, int *is_file, int *locked)
     return 1;
 }
 
-long bn_archive_read(bn_archive *a, void *buffer, size_t size) { return long(library().read(a->reader, buffer, size)); }
+long bn_archive_read(bn_archive *a, void *buffer, size_t size) {
+    const long got = long(library().read(a->reader, buffer, size));
+    return got >= 0 ? got : needs_password(a->reader) ? -2 : -1;
+}
 
 const char *bn_archive_version(void) {
     const Libarchive &lib = library();
