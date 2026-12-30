@@ -1,0 +1,4 @@
+module BookNative {
+    header "booknative.h"
+    export *
+}
