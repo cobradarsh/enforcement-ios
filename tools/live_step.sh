@@ -48,6 +48,7 @@ if [ "$IPA" = 1 ]; then
     publish ipa || true
 fi
 [ "$PARTS" = ipa ] && PARTS=screens,themes
+[ "$PARTS" = picker ] && PARTS=screens,themes,books,requests,picker
 
 small() { # new pictures, small, into out/shots
     mkdir -p out/shots
