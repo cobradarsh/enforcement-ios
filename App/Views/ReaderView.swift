@@ -41,7 +41,8 @@ struct PageStyle: Equatable {
     var theme: String
 
     /// One stored page: headings, paragraphs, list items, and the passage that was asked for in a light colour.
-    func set(_ page: BookPage, quote: String) -> NSAttributedString {
+    /// `follows`: other text stands above it on the same screen.
+    func set(_ page: BookPage, quote: String, follows: Bool = false) -> NSAttributedString {
         let t = Palette.named(theme)
         let face = ReadingFont.named(font)
         let ink = UIColor(hex: t.text)
@@ -55,19 +56,25 @@ struct PageStyle: Equatable {
             let p = NSMutableParagraphStyle()
             p.lineHeightMultiple = CGFloat(level > 0 ? 1.1 : spacing * 0.86)
             p.paragraphSpacing = CGFloat(size * (level > 0 ? 0.7 : 0.62))
-            p.paragraphSpacingBefore = level > 0 && i > 0 ? CGFloat(size * 0.7) : 0
+            p.paragraphSpacingBefore = level > 0 && (i > 0 || follows) ? CGFloat(size * 0.7) : 0
             p.hyphenationFactor = level > 0 ? 0 : 0.9
             p.alignment = level > 0 ? .natural : .justified
             if text.hasPrefix("• ") { p.headIndent = CGFloat(size * 0.95); p.alignment = .natural }
             let f = level == 1 ? face.ui(CGFloat(size * 1.45), bold: true) : level > 1 ? face.ui(CGFloat(size * 1.16), bold: true) : face.ui(CGFloat(size))
             let ink = level > 0 ? UIColor(hex: t.title) : ink
-            out.append(NSAttributedString(string: text + (i == paragraphs.count - 1 ? "" : "\n"), attributes: [.font: f, .foregroundColor: ink, .paragraphStyle: p]))
+            var look: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: ink, .paragraphStyle: p]
+            if level > 0 { look[.heading] = true }
+            out.append(NSAttributedString(string: text + (i == paragraphs.count - 1 ? "" : "\n"), attributes: look))
         }
         if !quote.isEmpty, let r = Marking.range(of: quote, in: out.string) {
             out.addAttribute(.backgroundColor, value: UIColor(hex: t.accent).withAlphaComponent(t.isDark ? 0.30 : 0.20), range: r)
         }
         return out
     }
+}
+
+private extension NSAttributedString.Key {
+    static let heading = NSAttributedString.Key("enforcement.heading")
 }
 
 enum Marking {
@@ -144,7 +151,7 @@ struct ReaderView: View {
                 if picture {
                     OriginalPages(book: b, folder: library.folder(id), page: $page, count: pages.count) { toggle() }
                 } else if turns {
-                    TurningPages(pages: pages, style: style, quote: quote, quotePage: first, jump: jump, page: $page) { toggle() }
+                    TurningPages(pages: pages, flows: !PageSource.has(b), style: style, quote: quote, quotePage: first, jump: jump, page: $page) { toggle() }
                         .padding(.top, 34)
                         .padding(.bottom, 26)
                 } else {
@@ -263,7 +270,12 @@ private struct ScrollingPages: View {
     let jump: (page: Int, turn: Int)
     @Binding var page: Int
     let tap: () -> Void
-    @State private var seen: Set<Int> = []
+    @State private var ends = Ends()
+    /// Where the top bar ends, on the screen.
+    @State private var line: CGFloat = 0
+
+    /// The ends of the pages now laid out, and whether each has gone under the top bar.
+    private final class Ends { var gone: [Int: Bool] = [:] }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -278,12 +290,11 @@ private struct ScrollingPages: View {
                                 Rectangle().fill(t.line).frame(height: 0.5)
                             }
                             .padding(.vertical, 16)
+                            .background(EndMark(line: line) { gone in note(i + 1, gone) })
                             .contentShape(Rectangle())
                             .onTapGesture(perform: tap)
                         }
                         .id(i + 1)
-                        .onAppear { seen.insert(i + 1); tell() }
-                        .onDisappear { seen.remove(i + 1); tell() }
                     }
                 }
                 .padding(.horizontal, 24)
@@ -291,6 +302,10 @@ private struct ScrollingPages: View {
             }
             // The bars lie over the text; a page that is jumped to starts below them.
             .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 54) }
+            .background(GeometryReader { g in
+                let top = g.frame(in: .global).minY + 54
+                Color.clear.onAppear { line = top }.onChange(of: top) { line = $0 }
+            })
             .onAppear { if jump.page > 1 { reach(jump.page, proxy) } }
             .onChange(of: jump.turn) { _ in reach(jump.page, proxy) }
         }
@@ -302,7 +317,29 @@ private struct ScrollingPages: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { proxy.scrollTo(page, anchor: .top) }
     }
 
-    private func tell() { if let first = seen.min(), first != page { page = first } }
+    /// The page on screen is the first one whose end has not gone under the bar.
+    private func note(_ i: Int, _ gone: Bool?) {
+        ends.gone[i] = gone
+        let open = ends.gone.filter { !$0.value }.keys.min()
+        guard let p = open ?? ends.gone.keys.max().map({ min($0 + 1, pages.count) }) else { return }
+        if p != page { page = p }
+    }
+}
+
+/// Stands at the end of a page and tells when that end goes under the top bar, comes back, or is no longer laid out.
+private struct EndMark: View {
+    let line: CGFloat
+    let tell: (Bool?) -> Void
+
+    var body: some View {
+        GeometryReader { g in
+            let gone = g.frame(in: .global).minY < line
+            Color.clear
+                .onAppear { tell(gone) }
+                .onChange(of: gone) { tell($0) }
+                .onDisappear { tell(nil) }
+        }
+    }
 }
 
 /// One page as text that can be selected. A text view, because SwiftUI's own text ignores paragraph spacing,
@@ -361,13 +398,17 @@ private struct PageText: UIViewRepresentable {
 
 // MARK: Turning pages
 
-/// The screens one stored page is cut into, set with TextKit so that hyphens and justified lines come out right.
+/// A text cut into screens, set with TextKit so that hyphens and justified lines come out right: one stored page, or a
+/// stretch of a chapter when the file has no pages of its own.
 private final class SetPage {
     let layout = NSLayoutManager()
     let storage: NSTextStorage
+    /// Where each stored page begins in the text.
+    let starts: [Int]
     var screens: [NSTextContainer] = []
 
-    init(_ text: NSAttributedString, size: CGSize) {
+    init(_ text: NSAttributedString, starts: [Int], size: CGSize) {
+        self.starts = starts
         storage = NSTextStorage(attributedString: text)
         storage.addLayoutManager(layout)
         guard size.width > 40, size.height > 40 else { return }
@@ -377,19 +418,46 @@ private final class SetPage {
             layout.addTextContainer(c)
             screens.append(c)
             layout.ensureLayout(for: c)
-        } while screens.count < 200 && NSMaxRange(layout.glyphRange(for: screens[screens.count - 1])) < layout.numberOfGlyphs
+            liftHeading(from: c)
+        } while screens.count < 400 && NSMaxRange(layout.glyphRange(for: screens[screens.count - 1])) < layout.numberOfGlyphs
     }
 
-    func text(_ screen: Int) -> String {
-        guard let c = screens[safe: screen] else { return "" }
-        let r = layout.characterRange(forGlyphRange: layout.glyphRange(for: c), actualGlyphRange: nil)
-        return (storage.string as NSString).substring(with: r)
+    /// A heading does not stay behind at the foot of a screen.
+    private func liftHeading(from c: NSTextContainer) {
+        let shown = layout.glyphRange(for: c)
+        guard shown.length > 0, NSMaxRange(shown) < layout.numberOfGlyphs else { return }
+        let last = layout.characterIndexForGlyph(at: NSMaxRange(shown) - 1)
+        var heading = NSRange(location: 0, length: 0)
+        let whole = NSRange(location: 0, length: storage.length)
+        guard storage.attribute(.heading, at: last, longestEffectiveRange: &heading, in: whole) != nil else { return }
+        let glyph = layout.glyphIndexForCharacter(at: heading.location)
+        guard glyph > shown.location else { return }
+        let y = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY
+        guard y > c.size.height * 0.4 else { return }
+        c.size = CGSize(width: c.size.width, height: y + 1)
+        layout.ensureLayout(for: c)
     }
+
+    private func range(_ screen: Int) -> NSRange {
+        guard let c = screens[safe: screen] else { return NSRange(location: 0, length: 0) }
+        return layout.characterRange(forGlyphRange: layout.glyphRange(for: c), actualGlyphRange: nil)
+    }
+
+    func text(_ screen: Int) -> String { (storage.string as NSString).substring(with: range(screen)) }
+
+    /// The first place in the text that a screen shows.
+    func place(of screen: Int) -> Int { range(screen).location }
 
     /// The screen a place in the text falls on.
-    func screen(of place: Int) -> Int {
-        for (i, c) in screens.enumerated() where NSLocationInRange(place, layout.characterRange(forGlyphRange: layout.glyphRange(for: c), actualGlyphRange: nil)) { return i }
-        return 0
+    func screen(of place: Int) -> Int { screens.indices.first { NSLocationInRange(place, range($0)) } ?? (place > 0 ? max(0, screens.count - 1) : 0) }
+
+    /// Which of the stored pages, counted from 0, a place in the text belongs to.
+    func page(at place: Int) -> Int { max(0, (starts.firstIndex { $0 > place } ?? starts.count) - 1) }
+
+    /// The text of one stored page.
+    func page(_ i: Int) -> String {
+        guard let from = starts[safe: i] else { return "" }
+        return (storage.string as NSString).substring(with: NSRange(location: from, length: (starts[safe: i + 1] ?? storage.length) - from))
     }
 }
 
@@ -419,6 +487,8 @@ private final class PageCanvas: UIView {
 /// Kindle-like reading: a screen at a time. Tap the right side to go on, the left to go back, the middle for the bars.
 private struct TurningPages: UIViewRepresentable {
     let pages: [BookPage]
+    /// The file has no pages to show as they are, so the text runs on from one counted page to the next.
+    let flows: Bool
     let style: PageStyle
     let quote: String
     let quotePage: Int
@@ -431,7 +501,7 @@ private struct TurningPages: UIViewRepresentable {
     func updateUIView(_ v: TurnView, context: Context) {
         v.tell = { p in if p != page { DispatchQueue.main.async { page = p } } }
         v.middle = tap
-        v.show(pages: pages, style: style, quote: quote, quotePage: quotePage, jump: jump.page, turn: jump.turn)
+        v.show(pages: pages, flows: flows, style: style, quote: quote, quotePage: quotePage, jump: jump.page, turn: jump.turn)
     }
 }
 
@@ -440,10 +510,18 @@ private final class TurnView: UIView {
     var middle: () -> Void = {}
     private let canvas = PageCanvas()
     private var pages: [BookPage] = []
+    private var flows = false
+    /// Stored pages, counted from 0, that are set as one text.
+    private var leaves: [Range<Int>] = []
     private var style: PageStyle?
     private var quote = "", quotePage = 0
     private var turn = -1
-    private var at = 1, screen = 0
+    private var leaf = 0, screen = 0
+    /// The first words on the screen: they stay there when the type or the room for it changes.
+    private var place = 0
+    /// A page to go to as soon as it is set.
+    private var target: Int?
+    private var at = 1
     private var ready: [Int: SetPage] = [:]
     private var laid = CGSize.zero
     private var fresh = false
@@ -462,25 +540,36 @@ private final class TurnView: UIView {
 
     required init?(coder: NSCoder) { nil }
 
-    func show(pages: [BookPage], style: PageStyle, quote: String, quotePage: Int, jump: Int, turn: Int) {
-        let restyled = self.style != style || self.pages.count != pages.count
+    func show(pages: [BookPage], flows: Bool, style: PageStyle, quote: String, quotePage: Int, jump: Int, turn: Int) {
+        if self.style != style || self.pages.count != pages.count || self.flows != flows { ready = [:] }
+        if self.pages.count != pages.count || self.flows != flows { leaves = Self.leaves(pages, flows) }
         self.pages = pages
+        self.flows = flows
         self.style = style
         self.quote = quote
         self.quotePage = quotePage
         if turn != self.turn {
             self.turn = turn
-            at = min(max(1, jump), max(1, pages.count))
-            screen = 0
+            let p = min(max(1, jump), max(1, pages.count)) - 1
+            leaf = leaves.firstIndex { $0.contains(p) } ?? 0
+            target = p
             fresh = turn == 0 && !quote.isEmpty
         }
-        if restyled {
-            // Stay at the same words when the type changes.
-            let place = ready[at].map { p in p.screens[safe: screen].map { p.layout.characterRange(forGlyphRange: p.layout.glyphRange(for: $0), actualGlyphRange: nil).location } ?? 0 } ?? 0
-            ready = [:]
-            if place > 0, bounds.width > 0, let p = set(at) { screen = p.screen(of: place) }
-        }
         draw()
+    }
+
+    /// Chapters, in stretches of up to 24 pages so that setting one takes no time to speak of. A file with pages of its
+    /// own is shown page by page.
+    private static func leaves(_ pages: [BookPage], _ flows: Bool) -> [Range<Int>] {
+        guard flows else { return pages.indices.map { $0..<($0 + 1) } }
+        var out: [Range<Int>] = []
+        var from = 0
+        for i in pages.indices where i > from && (pages[i].section != pages[from].section || i - from >= 24) {
+            out.append(from..<i)
+            from = i
+        }
+        if from < pages.count { out.append(from..<pages.count) }
+        return out
     }
 
     override func layoutSubviews() {
@@ -489,45 +578,63 @@ private final class TurnView: UIView {
         if canvas.bounds.size != laid {
             laid = canvas.bounds.size
             ready = [:]
-            screen = 0
             draw()
         }
     }
 
     private func set(_ n: Int) -> SetPage? {
         if let p = ready[n] { return p }
-        guard let page = pages[safe: n - 1], let style, laid.width > 0 else { return nil }
-        let text = page.text.isEmpty ? BookPage(text: "This page has no text.") : page
-        let p = SetPage(style.set(text, quote: n == quotePage ? quote : ""), size: laid)
-        if ready.count > 8 { ready = ready.filter { abs($0.key - n) < 3 } }
+        guard let range = leaves[safe: n], let style, laid.width > 0 else { return nil }
+        let text = NSMutableAttributedString()
+        var starts: [Int] = []
+        for i in range {
+            if text.length > 0 {
+                text.append(NSAttributedString(string: "\n", attributes: text.attributes(at: text.length - 1, effectiveRange: nil)))
+            }
+            starts.append(text.length)
+            let page = pages[i].text.isEmpty && range.count == 1 ? BookPage(text: "This page has no text.") : pages[i]
+            text.append(style.set(page, quote: i + 1 == quotePage ? quote : "", follows: i > range.lowerBound))
+        }
+        let p = SetPage(text, starts: starts, size: laid)
+        if ready.count > 8 || flows { ready = ready.filter { abs($0.key - n) < 3 } }
         ready[n] = p
         return p
     }
 
     private func draw() {
-        guard let p = set(at) else { return }
-        if fresh {
+        guard let p = set(leaf) else { return }
+        if let page = target {
+            target = nil
+            let i = page - (leaves[safe: leaf]?.lowerBound ?? 0)
+            place = p.starts[safe: i] ?? 0
+            if fresh, let r = Marking.range(of: quote, in: p.page(i)) { place += r.location }
             fresh = false
-            if let r = Marking.range(of: quote, in: p.storage.string) { screen = p.screen(of: r.location) }
         }
-        screen = min(screen, max(0, p.screens.count - 1))
+        screen = p.screen(of: place)
         canvas.page = p
         canvas.screen = screen
     }
 
     private func move(_ by: Int) {
-        guard let p = set(at) else { return }
-        if by > 0 {
-            if screen + 1 < p.screens.count { screen += 1 } else if at < pages.count { at += 1; screen = 0 } else { return }
-        } else {
-            if screen > 0 { screen -= 1 } else if at > 1 {
-                at -= 1
-                screen = max(0, (set(at)?.screens.count ?? 1) - 1)
-            } else { return }
+        guard let now = set(leaf) else { return }
+        var (l, n) = (leaf, screen + by)
+        if n < 0 {
+            guard l > 0, let before = set(l - 1) else { return }
+            l -= 1
+            n = before.screens.count - 1
+        } else if n >= now.screens.count {
+            guard l + 1 < leaves.count else { return }
+            l += 1
+            n = 0
         }
+        guard let next = set(l) else { return }
+        leaf = l
+        place = next.place(of: n)
         // A short blend, as quiet as e-ink but without its flash.
         UIView.transition(with: canvas, duration: 0.16, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.draw() }
         // Only a turn moves the page number; while the slider is dragged the number leads.
+        let end = l == leaves.count - 1 && n == next.screens.count - 1
+        at = end ? pages.count : leaves[l].lowerBound + next.page(at: place) + 1
         tell(at)
     }
 
