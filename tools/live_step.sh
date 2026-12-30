@@ -14,6 +14,14 @@ echo "types: exit $CODE, $(grep -c 'error:' out/types.txt) errors, $(grep -c 'wa
 publish types || true
 [ "$CODE" = 0 ] || exit 1
 
+# The logic tests' own output, sooner than from the Tests run.
+if [ "$MACHINE" = intel-b ]; then
+    bash tests/run.sh > out/tests.txt 2>&1
+    echo "logic tests: exit $?"
+    grep -vE "^ *ok" out/tests.txt | tail -40
+    publish tests || true
+fi
+
 # Which machines also build the installable files, before the slow simulator checks.
 case "$MACHINE" in *-ipa | macos-15-intel | xcode-27*) IPA=1 ;; *) IPA=0 ;; esac
 if [ "$IPA" = 1 ] || [[ ",${PARTS:-}," == *",ipa,"* ]]; then
