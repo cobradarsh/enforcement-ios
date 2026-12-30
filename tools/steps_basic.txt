@@ -1,0 +1,16 @@
+# Demo data only: counts, a few pictures, then the hooks go away again.
+diag machine
+diag secretcheck
+diag demo?tab=library
+waitfor 20 demo true
+snap library 2
+diag open?kind=book&index=0
+snap book 2
+diag open?kind=retention&index=0
+snap retention 3
+diag open?kind=reader&index=0&page=2
+snap reader 3
+diag dismiss
+cmd scan?n=1
+waitfor 90 import done|import failed
+log 12

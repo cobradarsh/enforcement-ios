@@ -1,0 +1,112 @@
+name: Tests
+
+# The core's logic (with a stand-in for the Claude API), the readers of every ebook format against made-up files and
+# files that calibre makes from a public-domain text, and the DjVu, CHM and archive readers.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - App/Core/**
+      - App/Native/**
+      - App/Books/Djvu.swift
+      - App/Books/Chm.swift
+      - App/Books/Archive.swift
+      - tests/**
+      - tools/libs.sh
+      - .github/workflows/tests.yml
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Write a small book
+        run: |
+          mkdir -p samples && cat > make.py <<'PY'
+          titles = ["Laying Plans", "Waging War", "Attack by Stratagem", "Tactical Dispositions", "Energy", "Weak Points and Strong"]
+          lines = [
+              "The art of war is of vital importance to the State.",
+              "It is a matter of life and death, a road either to safety or to ruin.",
+              "All warfare is based on deception.",
+              "Hence, when able to attack, we must seem unable; when using our forces, we must seem inactive.",
+              "In all fighting, the direct method may be used for joining battle, but indirect methods will be needed in order to secure victory.",
+              "The good fighters of old first put themselves beyond the possibility of defeat, and then waited for an opportunity of defeating the enemy.",
+              "Hence to fight and conquer in all your battles is not supreme excellence; supreme excellence consists in breaking the enemy's resistance without fighting.",
+              "Whoever is first in the field and awaits the coming of the enemy will be fresh for the fight.",
+          ]
+          out = ["<html><head><title>The Art of War</title><meta charset='utf-8'></head><body>"]
+          for n, t in enumerate(titles, 1):
+              out.append(f"<h1>Chapter {n}. {t}</h1>")
+              for k in range(24):
+                  out.append("<p>" + " ".join(lines[(n + k + j) % len(lines)] for j in range(4)) + "</p>")
+          out.append("</body></html>")
+          open("book.html", "w", encoding="utf-8").write("\n".join(out))
+          PY
+          python3 make.py
+      - name: Convert it with calibre
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QTWEBENGINE_CHROMIUM_FLAGS: --no-sandbox
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq calibre > /dev/null
+          for f in epub mobi azw3 fb2 docx odt rtf htmlz txt; do
+            ebook-convert book.html samples/sample.$f --title "The Art of War" --authors "Sun Tzu" --chapter "//h:h1" > $f.log 2>&1 || { echo "$f failed"; tail -5 $f.log; }
+          done
+          ls -la samples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: samples
+
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo add-apt-repository -y multiverse > /dev/null 2>&1 || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq djvulibre-bin imagemagick fonts-dejavu-core p7zip-full zip > /dev/null
+          sudo apt-get install -y -qq rar > /dev/null || echo "no rar"
+          sudo apt-get install -y -qq --no-install-recommends fp-utils > /dev/null || echo "no fp-utils"
+          ls /usr/bin/chmcmd* || true
+      - run: bash tests/fixtures_native.sh fixtures-native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixtures-native
+          path: fixtures-native
+          if-no-files-found: error
+
+  mac:
+    needs: [samples, fixtures]
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: build-libs
+          key: libs-mac-${{ hashFiles('tools/libs.sh', 'App/Native/**') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: samples
+          path: samples
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixtures-native
+          path: fixtures-native
+      - name: Core and API client
+        if: always()
+        run: bash tests/run.sh
+      - name: Ebook readers
+        if: always()
+        run: bash tests/run_books.sh samples
+      - name: DjVu, CHM and archives
+        if: always()
+        run: bash tests/run_native.sh fixtures-native

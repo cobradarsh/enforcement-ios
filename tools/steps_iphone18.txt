@@ -1,0 +1,16 @@
+# Demo data only.
+launch
+cmd machine
+cmd secretcheck
+cmd demo?tab=library
+waitfor 20 demo true
+shot 01-library 2
+cmd open?kind=book&index=0
+shot 02-book 2
+cmd open?kind=retention&index=0
+shot 03-retention 3
+cmd open?kind=reader&index=0&page=2
+shot 04-reader 3
+cmd dismiss
+cmd scan?n=1
+waitfor 90 import done|import failed
