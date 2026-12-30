@@ -22,7 +22,7 @@ enum Importer {
             return try await scan(b, folder, say)
         case .chm:
             say("Reading the text", nil)
-            return try await raw(b, try ChmReader.read(url: url, name: b.file), folder, say)
+            return try await raw(b, try ChmReader.read(url: url, name: name(b)), folder, say)
         case .office:
             say("Reading the document", nil)
             var r = RawBook(format: .office)
@@ -36,9 +36,12 @@ enum Importer {
             throw BookProblem.unsupported("This file is not a book or a picture that Enforcement can read. Supported: PDF, EPUB, MOBI, AZW3, FB2, DjVu, CBZ, CBR, CHM, Word, ODT, RTF, web pages, text and pictures.")
         default:
             say("Reading the text", nil)
-            return try await raw(b, try BookReader.read(url: url, name: b.file, format: b.format), folder, say)
+            return try await raw(b, try BookReader.read(url: url, name: name(b), format: b.format), folder, say)
         }
     }
+
+    /// The file's name as it was chosen: a book that doesn't state its title is called after it.
+    private static func name(_ b: Book) -> String { b.title + "." + (b.file as NSString).pathExtension }
 
     // MARK: Flowing books
 
@@ -50,10 +53,15 @@ enum Importer {
         b.warnings = r.warnings
         if let c = r.cover { b.cover = cover(c, folder) }
         if let inner = r.pdf {
-            // A Kindle Print Replica is a PDF in a wrapper.
+            // A Kindle Print Replica is a PDF in a wrapper; from here on it is that PDF.
+            let wrapper = folder.appendingPathComponent(b.file)
             let u = folder.appendingPathComponent("inner.pdf")
             try inner.write(to: u)
-            return try await pdf(b, u, folder, nil, say)
+            b.file = "inner.pdf"
+            b.format = .pdf
+            let done = try await pdf(b, u, folder, nil, say)
+            try? FileManager.default.removeItem(at: wrapper)
+            return done
         }
         if !r.pictures.isEmpty {
             try unpack(r.pictures, from: folder.appendingPathComponent(b.file), to: folder)

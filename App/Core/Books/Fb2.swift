@@ -36,11 +36,20 @@ enum Fb2 {
         var poems = 0
         var text = ""
         var titleText = ""
+        // Converted files often have no titles, only short paragraphs in bold.
+        var titled = false
+        var bold = 0
+        var allBold = true
+        var boldLines: [Int] = []
 
         func endParagraph() {
             let t = BookText.clean(text)
             text = ""
-            if !t.isEmpty { paragraphs.append(RawParagraph(t)) }
+            if !t.isEmpty {
+                if allBold, t.count <= 120 { boldLines.append(paragraphs.count) }
+                paragraphs.append(RawParagraph(t))
+            }
+            allBold = true
         }
 
         while let event = scan.next() {
@@ -70,6 +79,7 @@ enum Fb2 {
                         if tag.name == "td" || tag.name == "th" { if !text.isEmpty { text += " | " } } else if !verse { endParagraph() }
                         textDepth += 1
                     }
+                case "strong" where !tag.empty: bold += 1
                 case "poem" where body && !tag.empty: endParagraph(); poems += 1
                 case "stanza" where body: endParagraph(); verse = true
                 case "v" where body && !tag.empty: textDepth += 1
@@ -97,12 +107,16 @@ enum Fb2 {
                     let t = BookText.oneLine(titleText)
                     titleText = ""
                     // The title of the whole body is the book's own title repeated.
-                    if !t.isEmpty { paragraphs.append(RawParagraph(t, heading: depth == 0 ? 0 : min(depth + (poems > 0 ? 2 : 0), 6))) }
+                    if !t.isEmpty {
+                        paragraphs.append(RawParagraph(t, heading: depth == 0 ? 0 : min(depth + (poems > 0 ? 2 : 0), 6)))
+                        if depth > 0 { titled = true }
+                    }
                 case "p", "subtitle", "text-author":
                     if body && textDepth > 0 {
                         textDepth -= 1
                         if titleDepth > 0 { titleText += " " } else { endParagraph() }
                     }
+                case "strong": bold = max(0, bold - 1)
                 case "td", "th": if textDepth > 0 { textDepth -= 1 }
                 case "tr" where body: endParagraph()
                 case "v": if textDepth > 0 { textDepth -= 1; text += "\n" }
@@ -119,10 +133,14 @@ enum Fb2 {
                     titleText += s
                 } else if textDepth > 0 {
                     text += s.replacingOccurrences(of: "\n", with: " ")
+                    if bold == 0, !s.trimmed.isEmpty { allBold = false }
                 }
             }
         }
         endParagraph()
+        if !titled, boldLines.count > 1, boldLines.count * 4 < paragraphs.count {
+            for i in boldLines { paragraphs[i].heading = 1 }
+        }
         book.author = authors.isEmpty ? nil : authors.joined(separator: ", ")
         book.sections = Chapters.tidy(Chapters.split(paragraphs))
         if book.sections.isEmpty { throw BookProblem.empty }

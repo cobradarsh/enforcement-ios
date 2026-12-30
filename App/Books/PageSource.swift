@@ -16,10 +16,9 @@ final class PageSource {
 
     /// nil when the book has no pages of its own (a flowing ebook).
     init?(folder: URL, book: Book, password: String? = nil) {
-        let inner = folder.appendingPathComponent("inner.pdf")
         let dir = folder.appendingPathComponent("pictures", isDirectory: true)
-        if FileManager.default.fileExists(atPath: inner.path) || book.format == .pdf {
-            let url = book.format == .pdf ? folder.appendingPathComponent(book.file) : inner
+        if book.format == .pdf {
+            let url = folder.appendingPathComponent(book.file)
             guard let d = try? PdfReader.open(url, password: password ?? Secrets.get(PdfReader.account(book.id))) else { return nil }
             kind = .pdf(d)
             count = d.pageCount

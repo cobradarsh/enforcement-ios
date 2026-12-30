@@ -108,6 +108,8 @@ enum BookReader {
 
     private static func bySignature(_ h: [UInt8], _ url: URL, _ ext: String) -> BookFormat? {
         if h.count >= 4 && h[0] == 0x50 && h[1] == 0x4B && (h[2] == 3 || h[2] == 5) { return insideZip(url, ext) }
+        // Before PDF: a Kindle Print Replica has a whole PDF inside.
+        if h.hasASCII(60, "BOOKMOBI") { return .mobi }
         // Some PDFs carry a few stray bytes before their mark.
         if let at = h.find("%PDF-", to: min(h.count, 1024)), at < 1024 { return .pdf }
         if h.starts("{\\rtf") { return .rtf }
@@ -118,7 +120,6 @@ enum BookReader {
         // The container's version is checked too: a text may well begin with the word "CONTENTS".
         if h.starts("CONT") && h.count >= 6 && (h[4] == 1 || h[4] == 2) && h[5] == 0 { return .kfx }
         if h.count > 8 && h[0] == 0x4C && h[1] == 0 && h[2] == 0x52 && h[3] == 0 && h[4] == 0x46 { return .lrf }
-        if h.hasASCII(60, "BOOKMOBI") { return .mobi }
         if h.hasASCII(60, "TEXtREAd") { return .palm }
         if Files.isPicture(h) && !(h.starts("BM") && ["txt", "md"].contains(ext)) { return .pictures }
         if h.starts("bplist") { return ext == "webarchive" ? .html : nil }

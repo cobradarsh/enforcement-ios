@@ -141,7 +141,9 @@ struct CoreTests {
         check(first.due == now.addingTimeInterval(600), "after the first look: ten minutes")
         var at = now.addingTimeInterval(601)
         var r = first
-        for (i, gap) in [86_400.0, 7 * 86_400, 30 * 86_400, 182 * 86_400].enumerated() {
+        let day: TimeInterval = 86_400
+        let gaps: [TimeInterval] = [day, 7 * day, 30 * day, 182 * day]
+        for (i, gap) in gaps.enumerated() {
             r = Recall.passed(r, right: 7, of: 8, now: at)
             check(r.stage == i + 1 && r.due == at.addingTimeInterval(gap), "review \(i + 1) moves the next one away: stage \(r.stage)")
             at = (r.due ?? at).addingTimeInterval(1)
@@ -157,10 +159,11 @@ struct CoreTests {
     static func money() {
         // 300 pages of about 500 tokens in 5 parts, a report and a plan with Opus: worked out by hand.
         let run = Estimate.Run(pages: 150_000, parts: 5, report: true, plan: true)
-        let parts = 5 * ((150_000.0 / 5 + 2_500) * 4 + 6_500 * 20) / 1_000_000
-        let report = ((5 * 4_500.0 + 1_500) * 4 + 8_000 * 20) / 1_000_000
-        let plan = ((5 * 4_500.0 + 25_000) * 4 + 9_000 * 20) / 1_000_000
-        check(abs(Estimate.cost(run) - (parts + report + plan)) < 0.0001, "the estimate adds up: \(Estimate.cost(run))")
+        // Each part 32,500 in and 6,500 out: $0.13 + $0.13. The report 24,000 in and 8,000 out: $0.096 + $0.16.
+        // The plan 47,500 in and 9,000 out: $0.19 + $0.18.
+        let byHand: Double = 1.3 + 0.256 + 0.37
+        let estimate: Double = Estimate.cost(run)
+        check(abs(estimate - byHand) < 0.0001, "the estimate adds up: \(estimate)")
         check(Estimate.cost(.init(pages: 150_000, parts: 5, reader: "claude-haiku-5-5")) < Estimate.cost(.init(pages: 150_000, parts: 5)) / 20, "Haiku is far cheaper")
         check(abs(ClaudeModel.cost(model: "claude-opus-5-6", input: 1_000_000, output: 100_000, cacheRead: 0, cacheWrite: 0) - 6) < 0.0001, "a million in and 100,000 out cost $6 on Opus")
         check(Estimate.progress(after: 1e9, expected: 60) < 1, "progress never says finished")
@@ -186,7 +189,7 @@ struct CoreTests {
             return ClaudeClient(config: ClaudeConfig(key: "sk-ant-test-0000-" + scenario, model: model, base: base), pause: { _ in 0 })
         }
         let part = ClaudeAsk(system: Prompts.reader(situation: false),
-                             messages: [["role": "user", "content": Prompts.partText(book: Book(title: "T", format: .plain, file: "x"), part: PartRange(from: 50, to: 60, tokens: 1), number: 1, of: 1,
+                             messages: [["role": "user", "content": Prompts.partText(book: Book(title: "T", format: .text, file: "x"), part: PartRange(from: 50, to: 60, tokens: 1), number: 1, of: 1,
                                                                                     layout: Reading.layout(sample, from: 50, to: 60), setting: nil)]],
                              schema: Prompts.partSchema(situation: false))
         for s in ["ok", "keyheader", "nofallback", "notitles", "busy", "ramp", "ramp", "ramp", "streamerror", "misfit"] {

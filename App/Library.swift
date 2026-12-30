@@ -176,17 +176,17 @@ final class Library: ObservableObject {
     func add(files: [URL]) -> [String] {
         var ids: [String] = []
         let pictures = files.filter { BookReader.detect(url: $0, name: $0.lastPathComponent) == .pictures }
-        if pictures.count > 1 {
-            // Several pictures chosen together are the pages of one thing.
-            if let id = add(pictureFiles: pictures) { ids.append(id) }
+        if !pictures.isEmpty {
+            // Pictures chosen together are the pages of one thing.
+            if let id = add(pictureFiles: pictures) { ids.append(id) } else { say("The picture could not be read.") }
         }
-        for u in files where pictures.count < 2 || !pictures.contains(u) {
+        for u in files where !pictures.contains(u) {
             let open = u.startAccessingSecurityScopedResource()
             defer { if open { u.stopAccessingSecurityScopedResource() } }
             let name = u.lastPathComponent
             let format = BookReader.detect(url: u, name: name)
             let ext = u.pathExtension.isEmpty ? "bin" : u.pathExtension.lowercased()
-            var b = Book(title: Self.titleFrom(name), format: format, file: "original." + ext)
+            let b = Book(title: Self.titleFrom(name), format: format, file: "original." + ext)
             do {
                 try FileManager.default.createDirectory(at: folder(b.id), withIntermediateDirectories: true)
                 try FileManager.default.copyItem(at: u, to: folder(b.id).appendingPathComponent(b.file))
@@ -194,7 +194,6 @@ final class Library: ObservableObject {
                 say("The file could not be copied: \(error.localizedDescription)")
                 continue
             }
-            if format == .pictures { b.title = Self.pictureTitle(1) }
             begin(b)
             ids.append(b.id)
         }
