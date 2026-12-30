@@ -188,6 +188,9 @@ enum Mobi {
         let head = try db.record(0)
         guard head.count >= 16 else { throw BookProblem.damaged }
         if db.type != "BOOKMOBI" {
+            guard db.type == "TEXtREAd" else {
+                throw BookProblem.unsupported("This kind of Palm book can't be read here. The same book as EPUB or PDF works.")
+            }
             let raw = try text(db, head, flags: 0)
             var b = PlainText.book(Encodings.decode(raw), format: .palm)
             if b.title == nil { b.title = BookText.oneLine(db.name.replacingOccurrences(of: "_", with: " ")).nilIfEmpty }
@@ -234,12 +237,7 @@ enum Mobi {
 
         // Amazon's Print Replica (AZW4) is a PDF in Kindle clothes.
         if db.count > base + 1, let start = try? db.record(base + 1), start.starts("%MOP") {
-            var raw: [UInt8] = []
-            let n = head.u16(8)
-            for i in 1...max(1, n) where base + i < db.count {
-                raw += try db.record(base + i)
-                guard raw.count <= maxReplica else { throw BookProblem.tooLarge }
-            }
+            let raw = try text(db, head, flags: flags, base: base, limit: maxReplica)
             guard let from = raw.find("%PDF-") else { throw BookProblem.damaged }
             let end = raw.findLast("%%EOF").map { $0 + 5 } ?? raw.count
             guard end > from else { throw BookProblem.damaged }
@@ -273,7 +271,7 @@ enum Mobi {
     }
 
     /// The book's text, unpacked record by record.
-    private static func text(_ db: PalmDatabase, _ head: [UInt8], flags: Int, base: Int = 0) throws -> [UInt8] {
+    private static func text(_ db: PalmDatabase, _ head: [UInt8], flags: Int, base: Int = 0, limit: Int = maxText) throws -> [UInt8] {
         let packing = head.u16(0)
         let length = head.u32(4)
         let records = head.u16(8)
@@ -290,7 +288,7 @@ enum Mobi {
             } catch { throw old }
         }
         var out: [UInt8] = []
-        out.reserveCapacity(min(length, maxText))
+        out.reserveCapacity(min(length, limit))
         for i in 1...records {
             let record = try db.record(base + i)
             let packed = Array(record.prefix(record.count - trailing(record, flags)))
@@ -310,7 +308,7 @@ enum Mobi {
             default:
                 throw old
             }
-            guard out.count <= maxText else { throw BookProblem.tooLarge }
+            guard out.count <= limit else { throw BookProblem.tooLarge }
         }
         if length > 0 && length < out.count { out.removeSubrange(length...) }
         return out
@@ -429,7 +427,7 @@ enum Mobi {
         var out: [RawSection] = []
         var all: [RawParagraph] = []
         for k in 0..<(cuts.count - 1) where cuts[k + 1] > cuts[k] {
-            let page = HTMLText.read(Array(b[cuts[k]..<cuts[k + 1]]))
+            let page = HTMLText.read(utf8: Array(b[cuts[k]..<cuts[k + 1]]))
             if page.paragraphs.isEmpty { continue }
             all += page.paragraphs
             let heading = page.paragraphs.first { $0.heading > 0 && $0.heading <= 3 }?.text
@@ -437,7 +435,7 @@ enum Mobi {
         }
         let real = out.filter { $0.paragraphs.reduce(0) { $0 + $1.text.count } >= Chapters.tiny }.count
         // No page breaks to go by: fall back to the headings, as for a web page.
-        return real >= 2 ? out : Chapters.split(all)
+        return real >= 2 ? out : Chapters.sections(all)
     }
 
     private static func startsNoCase(_ b: [UInt8], _ at: Int, _ text: String) -> Bool {

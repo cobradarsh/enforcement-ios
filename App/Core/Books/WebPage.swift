@@ -22,7 +22,11 @@ enum HTMLText {
     ]
 
     static func read(_ bytes: [UInt8]) -> Result {
-        let utf8 = Encodings.utf8(bytes, declared: Encodings.declared(in: bytes))
+        read(utf8: Encodings.utf8(bytes, declared: Encodings.declared(in: bytes)))
+    }
+
+    /// For text that is UTF-8 already, whatever its own <meta> line still says.
+    static func read(utf8: [UInt8]) -> Result {
         var r = Renderer()
         r.run(Markup(utf8, html: true))
         return Result(paragraphs: r.paragraphs, title: BookText.oneLine(r.title), images: r.images)
@@ -41,7 +45,7 @@ enum HTMLText {
         }
         for key in ["id", "name"] {
             guard let v = tag[key]?.lowercased() else { continue }
-            for prefix in ["page_", "page-", "page", "pg_", "pg-", "pg", "p_"] where v.hasPrefix(prefix) {
+            for prefix in ["page_", "page-", "page", "pg_", "pg-", "pg"] where v.hasPrefix(prefix) {
                 let rest = String(v.dropFirst(prefix.count))
                 if isPageNumber(rest) { return rest }
                 break
@@ -75,7 +79,9 @@ enum HTMLText {
         private var heading = 0
         private var pre = 0
         private var bullet = false
+        /// The printed page that begins with this paragraph, and the one that begins with the next.
         private var page: String?
+        private var nextPage: String?
         private var inTitle = false
         private var inHead = false
         private var skip = 0
@@ -84,6 +90,10 @@ enum HTMLText {
         /// Where a <sup> began, and whether a link stood in it: "word<sup><a>12</a></sup>" is a footnote number.
         private var sup: Int?
         private var supLink = false
+        /// Where the text of an <a href> began.
+        private var link: Int?
+        /// The text of a "pagenum" element while it is being read.
+        private var marginNumber: String?
 
         init() {}
 
@@ -103,6 +113,7 @@ enum HTMLText {
             let name = tag.name
             if skip > 0 {
                 if name == skipName && !tag.empty { skip += 1 }
+                if marginNumber != nil, let label = HTMLText.pageLabel(tag), !label.isEmpty { mark(label) }
                 return
             }
             if name == "title" && title.isEmpty && (inHead || paragraphs.isEmpty) {
@@ -113,19 +124,19 @@ enum HTMLText {
                 inHead = !tag.empty
                 return
             }
-            if name == "body" { inHead = false }
+            if inHead && (HTMLText.blocks.contains(name) || name == "h1" || name == "h2") { inHead = false }
             if HTMLText.skipped.contains(name) {
                 if name == "svg" { return }
                 if !tag.empty { skip = 1; skipName = name }
                 return
             }
             if let label = HTMLText.pageLabel(tag) {
-                if !label.isEmpty { page = label }
                 let isMark = (tag["type"] ?? "").lowercased().contains("pagebreak") || (tag["role"] ?? "").lowercased().contains("pagebreak")
+                if isMark && HTMLText.blocks.contains(name) { endParagraph() }
+                if !label.isEmpty { mark(label) }
                 if isMark && !tag.empty && !HTMLText.void.contains(name) {
                     skip = 1
                     skipName = name
-                    if HTMLText.blocks.contains(name) { endParagraph() }
                     return
                 }
             }
@@ -160,9 +171,10 @@ enum HTMLText {
                 cells += 1
             case "sup":
                 sup = text.utf8.count
-                supLink = false
+                supLink = link != nil
             case "a":
                 supLink = true
+                if tag["href"] != nil && !tag.empty { link = text.utf8.count }
             default:
                 if HTMLText.blocks.contains(name) {
                     endParagraph()
@@ -171,16 +183,18 @@ enum HTMLText {
             }
         }
 
-        private var marginNumber: String?
+        /// A page that begins in the middle of a paragraph is counted from the next paragraph on.
+        private mutating func mark(_ label: String) {
+            if text.trimmed.isEmpty { page = label } else { nextPage = label }
+        }
 
         private mutating func close(_ name: String) {
             if skip > 0 {
                 if name == skipName {
                     skip -= 1
                     if skip == 0, let m = marginNumber {
-                        let digits = m.filter { $0.isLetter || $0.isNumber }
-                        if HTMLText.isPageNumber(digits.lowercased()) { page = digits }
                         marginNumber = nil
+                        if let n = HTMLText.number(in: m) { mark(n) }
                     }
                 }
                 return
@@ -198,9 +212,25 @@ enum HTMLText {
                     let mark = String(decoding: Array(text.utf8)[start...], as: UTF8.self)
                     let bare = mark.trimmed.trimmingCharacters(in: CharacterSet(charactersIn: "[](){}"))
                     let isMark = !bare.isEmpty && bare.count <= 4 && bare.allSatisfy { $0.isNumber || "*†‡§".contains($0) }
-                    if isMark { text = String(decoding: Array(text.utf8)[..<start], as: UTF8.self) }
+                    if isMark {
+                        text = String(decoding: Array(text.utf8)[..<start], as: UTF8.self)
+                        gap = false
+                    }
                 }
                 sup = nil
+            case "a":
+                // "[12]" as a link to a note.
+                if let start = link, start < text.utf8.count, text.utf8.count - start <= 8 {
+                    let mark = String(decoding: Array(text.utf8)[start...], as: UTF8.self)
+                    let inner = mark.dropFirst().dropLast()
+                    let isMark = mark.hasPrefix("[") && mark.hasSuffix("]") && !inner.isEmpty
+                        && (inner.allSatisfy { $0.isNumber } || inner.count == 1)
+                    if isMark {
+                        text = String(decoding: Array(text.utf8)[..<start], as: UTF8.self)
+                        gap = false
+                    }
+                }
+                link = nil
             case "pre":
                 endParagraph()
                 pre = max(0, pre - 1)
@@ -252,26 +282,27 @@ enum HTMLText {
             let level = heading
             heading = 0
             sup = nil
+            if link != nil { link = 0 }
             let t = BookText.clean(text)
             text = ""
             gap = true
+            let own = page
+            page = nextPage ?? (t.isEmpty ? own : nil)
+            nextPage = nil
             if t.isEmpty { return }
-            var p = RawParagraph(level > 0 ? t.replacingOccurrences(of: "\n", with: " ") : (bullet ? "• " + t : t), heading: level)
+            let item = bullet && level == 0
             bullet = false
-            if let label = page {
-                p.page = label
-                page = nil
-            }
             // A <br><br> inside one block is how old pages separate paragraphs.
             if level == 0 && t.contains("\n\n") {
                 var first = true
-                for piece in p.text.components(separatedBy: "\n\n") where !piece.isEmpty {
-                    paragraphs.append(RawParagraph(piece, heading: 0, page: first ? p.page : nil))
+                for piece in t.components(separatedBy: "\n\n") where !piece.isEmpty {
+                    paragraphs.append(RawParagraph(first && item ? "• " + piece : piece, heading: 0, page: first ? own : nil))
                     first = false
                 }
                 return
             }
-            paragraphs.append(p)
+            let line = level > 0 ? t.replacingOccurrences(of: "\n", with: " ") : (item ? "• " + t : t)
+            paragraphs.append(RawParagraph(line, heading: level, page: own))
         }
     }
 }
@@ -295,7 +326,7 @@ enum WebPage {
     private static func book(_ bytes: [UInt8], title: String? = nil, author: String? = nil) -> RawBook {
         let page = HTMLText.read(bytes)
         var b = RawBook(title: title, author: author, format: .html)
-        b.sections = Chapters.tidy(Chapters.split(page.paragraphs))
+        b.sections = Chapters.tidy(Chapters.sections(page.paragraphs))
         if b.title == nil { b.title = page.title.nilIfEmpty }
         if b.title == nil {
             let tops = page.paragraphs.filter { $0.heading == 1 }
@@ -332,7 +363,7 @@ enum WebPage {
               let main = list["WebMainResource"] as? [String: Any],
               let data = main["WebResourceData"] as? Data else { throw BookProblem.damaged }
         var page = [UInt8](data)
-        if let n = main["WebResourceTextEncodingName"] as? String, let e = Encodings.named(n) { page = Encodings.utf8(page, declared: e) }
+        if let n = main["WebResourceTextEncodingName"] as? String, let e = Encodings.named(n) { page = Mime.marked(page, e) }
         return book(page)
     }
 }
@@ -374,10 +405,13 @@ enum Mime {
         }
         if let r = type.range(of: "charset=", options: .caseInsensitive) {
             let name = type[r.upperBound...].drop { $0 == "\"" }.prefix { $0 != "\"" && $0 != ";" && !$0.isWhitespace }
-            if let e = Encodings.named(String(name)) { return Encodings.utf8(out, declared: e) }
+            if let e = Encodings.named(String(name)) { return marked(out, e) }
         }
         return out
     }
+
+    /// As UTF-8 with its mark in front, so that the page's own <meta> line is not believed any more.
+    static func marked(_ b: [UInt8], _ e: String.Encoding) -> [UInt8] { [0xEF, 0xBB, 0xBF] + Encodings.utf8(b, declared: e) }
 
     private static func headers(_ b: [UInt8]) -> ([String: String], Int)? {
         let end = b.find("\r\n\r\n").map { ($0, 4) } ?? b.find("\n\n").map { ($0, 2) }

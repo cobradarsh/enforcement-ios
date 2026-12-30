@@ -5,7 +5,8 @@ enum BookText {
     /// NFC, single spaces, trimmed lines, no invisible characters. A line break inside a paragraph is kept; blank
     /// lines become one blank line.
     static func clean(_ s: String) -> String {
-        let text = s.precomposedStringWithCanonicalMapping
+        // Plain ASCII, the bulk of most books, has nothing to compose.
+        let text = s.utf8.allSatisfy({ $0 < 0x80 }) ? s : s.precomposedStringWithCanonicalMapping
         var out = String.UnicodeScalarView()
         var line = String.UnicodeScalarView()
         var blankBefore = false
@@ -107,6 +108,11 @@ enum BookText {
 enum Chapters {
     /// Below this many characters a section is a cover line or a dedication rather than a chapter.
     static let tiny = 200
+
+    /// By the headings a file marks or, when it marks none, by the lines that look like chapter titles.
+    static func sections(_ paragraphs: [RawParagraph]) -> [RawSection] {
+        paragraphs.contains { $0.heading > 0 } ? split(paragraphs) : PlainText.guessed(paragraphs)
+    }
 
     /// Cuts at the headings that make chapters: the deepest level whose sections are still long enough to be ones.
     static func split(_ paragraphs: [RawParagraph]) -> [RawSection] {
@@ -216,8 +222,8 @@ enum Paginator {
                 if p.page != nil { marks += 1 }
             }
         }
-        // A handful of stray anchors is not a page list: at least one mark for every 1,200 words.
-        let printed = marks >= 5 && words / marks <= 1_200
+        // A handful of stray anchors is not a page list, and a mark on every paragraph is not one either.
+        let printed = marks >= 5 && words / marks <= 1_200 && words / marks >= 80
         var pages: [BookPage] = []
         var sections: [BookSection] = []
         for s in book.sections {
@@ -296,15 +302,25 @@ enum Paginator {
         var out: [(String?, [RawParagraph])] = []
         var label = last
         var current: [RawParagraph] = []
+        func close() {
+            if current.isEmpty { return }
+            // A stretch without marks (the notes at the end) is not one endless page.
+            if current.reduce(0, { $0 + BookText.words($1.text) }) > pageWords * 4 {
+                for (_, piece) in byWords(current) { out.append((label, piece)) }
+            } else {
+                out.append((label, current))
+            }
+            current = []
+        }
         for p in paragraphs {
             if let mark = p.page {
-                if !current.isEmpty { out.append((label, current)) }
-                current = []
+                // A chapter's title stands before the mark of its page in many files.
+                if current.contains(where: { $0.heading == 0 }) { close() }
                 label = mark
             }
             current.append(p)
         }
-        if !current.isEmpty { out.append((label, current)) }
+        close()
         return out
     }
 

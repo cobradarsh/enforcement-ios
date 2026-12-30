@@ -91,7 +91,7 @@ enum Docx {
             book.language = core.first("language")?.text.nilIfEmpty
         }
         if book.title == nil { book.title = titleLine }
-        book.sections = Chapters.tidy(Chapters.split(paragraphs))
+        book.sections = Chapters.tidy(Chapters.sections(paragraphs))
         if book.sections.isEmpty { throw BookProblem.empty }
         return book
     }
@@ -195,7 +195,7 @@ enum Odt {
             book.author = BookText.oneLine(meta.first("initial-creator")?.text).nilIfEmpty ?? BookText.oneLine(meta.first("creator")?.text).nilIfEmpty
             book.language = meta.first("language")?.text.nilIfEmpty
         }
-        book.sections = Chapters.tidy(Chapters.split(paragraphs))
+        book.sections = Chapters.tidy(Chapters.sections(paragraphs))
         if book.sections.isEmpty { throw BookProblem.empty }
         return book
     }

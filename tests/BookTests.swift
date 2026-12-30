@@ -160,6 +160,8 @@ private func markupTests() {
     check("printed page mark", after?.page == "57" && after?.text == "After the page break goes on.", "\(after as Any)")
     check("page number in the margin", r.paragraphs.last?.page == "58" && r.paragraphs.last?.text == "Next page 3 < 4 & so on", "\(r.paragraphs.last as Any)")
     check("line break", t.contains("x\ny"))
+    let marks = HTMLText.read(Array("<p>one<a href=\"n.html#f1\">[12]</a> two <a id=\"page_9\"></a>three<a href=\"#f\"><sup>4</sup></a>.</p><p>four <a href=\"x.html\">[see here]</a></p><p>five <span class=\"pagenum\"><a id=\"Page_10\"></a>[Pg 10]</span>six</p><p>seven</p>".utf8)).paragraphs
+    check("notes as links, page marks inside paragraphs", marks == [RawParagraph("one two three."), RawParagraph("four [see here]", page: "9"), RawParagraph("five six"), RawParagraph("seven", page: "10")], "\(marks)")
     let latin = HTMLText.read([0x3C, 0x70, 0x3E, 0x63, 0x61, 0x66, 0xE9, 0x20, 0x93, 0x61, 0x94, 0x3C, 0x2F, 0x70, 0x3E])
     check("Windows-1252 without a word about it", latin.paragraphs.first?.text == "café “a”", "\(latin.paragraphs)")
     var big = "<html><body>"
@@ -265,8 +267,8 @@ private func mobiFile(_ html: String, packing: Int, locked: Bool = false, extraF
         case 17480: packed = piece.map { 255 - $0 }
         default: packed = piece
         }
-        if extraFlags & 2 != 0 { packed += [0xAA, 0xBB, 0x83] }
         if extraFlags & 1 != 0 { packed += [0x00] }
+        if extraFlags & 2 != 0 { packed += [0xAA, 0xBB, 0x83] }
         records.append(packed)
         i += 4096
     }
@@ -468,7 +470,11 @@ private func reflowTests() {
     check("paragraph after a short last line", made.contains { $0.hasPrefix("It is by attention") }, "\(made)")
     check("chapter heading", Reflow.paragraphs(lines: ["CHAPTER 3"] + body).first == RawParagraph("CHAPTER 3", heading: 1))
     var pages: [[String]] = []
-    for i in 1...12 { pages.append([i % 2 == 0 ? "\(i) THE ART OF WAR" : "Laying Plans \(i)", "Real first line \(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"][i - 1]) of the page.", "Middle text.", "Last line of it.", "\(i)"]) }
+    let letters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
+    for i in 1...12 {
+        let title = i % 2 == 0 ? "\(i) THE ART OF WAR" : "Laying Plans \(i)"
+        pages.append([title, "Real first line \(letters[i - 1]) of the page.", "Middle text.", "Last line \(letters[i - 1]) of it.", "\(i)"])
+    }
     let bare = Reflow.withoutRunningLines(pages)
     check("running titles and page numbers go", bare.allSatisfy { $0.count == 3 && $0[0].hasPrefix("Real first line") }, "\(bare[4])")
     check("page numbers", Reflow.isPageNumber("- 57 -") && Reflow.isPageNumber("Page 3 of 10") && Reflow.isPageNumber("xii") && !Reflow.isPageNumber("In 1984") && !Reflow.isPageNumber("I"))

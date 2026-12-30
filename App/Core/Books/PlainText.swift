@@ -47,6 +47,15 @@ enum PlainText {
 
     /// A book from text that already comes as paragraphs (RTF knows its own paragraph ends).
     static func book(paragraphs: [RawParagraph], format: BookFormat) -> RawBook {
+        var b = RawBook(title: nil, author: nil, format: format)
+        // Guessed headings also catch the lines of a contents list; folding those short pieces forward leaves the
+        // real chapters.
+        b.sections = Chapters.tidy(guessed(paragraphs), tinyBelow: Chapters.tiny)
+        return b
+    }
+
+    /// Sections by lines that look like chapter titles.
+    static func guessed(_ paragraphs: [RawParagraph]) -> [RawSection] {
         var out = paragraphs
         let byWord = paragraphs.filter { isKeywordHeading($0.text) }.count
         let byCaps = paragraphs.filter { isCapsHeading($0.text) }.count
@@ -56,25 +65,17 @@ enum PlainText {
         } else if byCaps >= 3 {
             for i in out.indices where isCapsHeading(out[i].text) { out[i].heading = 1 }
         }
-        var b = RawBook(title: nil, author: nil, format: format)
-        // Guessed headings also catch the lines of a contents list; folding those short pieces forward leaves the
-        // real chapters.
-        b.sections = Chapters.tidy(everyHeading(out), tinyBelow: Chapters.tiny)
-        return b
-    }
-
-    private static func everyHeading(_ paragraphs: [RawParagraph]) -> [RawSection] {
-        var out: [RawSection] = []
+        var sections: [RawSection] = []
         var current = RawSection(title: "", paragraphs: [])
-        for p in paragraphs {
+        for p in out {
             if p.heading == 1 {
-                if !current.paragraphs.isEmpty { out.append(current) }
+                if !current.paragraphs.isEmpty { sections.append(current) }
                 current = RawSection(title: BookText.oneLine(p.text), paragraphs: [])
             }
             current.paragraphs.append(p)
         }
-        if !current.paragraphs.isEmpty { out.append(current) }
-        return out
+        if !current.paragraphs.isEmpty { sections.append(current) }
+        return sections
     }
 
     /// "CHAPTER IV. The King", "Part Two", "Book 3".
@@ -99,8 +100,7 @@ enum PlainText {
     /// Most e-texts are hard-wrapped at 70 to 80 columns with a blank line between paragraphs, and their lines have to
     /// be joined again; files that keep each paragraph on one long line must be left alone.
     static func paragraphs(_ text: String) -> [String] {
-        var lines: [String] = []
-        for line in text.split(omittingEmptySubsequences: false, whereSeparator: { $0.isNewline }) { lines.append(String(line).trimmed) }
+        let lines = self.lines(text)
         var filled = 0
         var blocks = 0
         var long = 0
@@ -130,6 +130,34 @@ enum PlainText {
             }
         }
         if !current.isEmpty { out.append(current) }
+        return out
+    }
+
+    /// The lines without the spaces around them. Works on bytes: splitting a long book letter by letter is slow.
+    static func lines(_ text: String) -> [String] {
+        var out: [String] = []
+        let b = Array(text.utf8)
+        var start = 0
+        func add(_ end: Int) {
+            var from = start
+            var to = end
+            while from < to && (b[from] == 0x20 || b[from] == 0x09) { from += 1 }
+            while to > from && (b[to - 1] == 0x20 || b[to - 1] == 0x09) { to -= 1 }
+            out.append(String(decoding: b[from..<to], as: UTF8.self))
+        }
+        var i = 0
+        while i < b.count {
+            let c = b[i]
+            if c == 10 || c == 13 || c == 12 {
+                add(i)
+                if c == 13, i + 1 < b.count, b[i + 1] == 10 { i += 1 }
+                // A form feed ends a paragraph as well as a line.
+                if c == 12 { out.append("") }
+                start = i + 1
+            }
+            i += 1
+        }
+        add(b.count)
         return out
     }
 

@@ -33,6 +33,7 @@ enum Fb2 {
         var titleDepth = 0
         var textDepth = 0
         var verse = false
+        var poems = 0
         var text = ""
         var titleText = ""
 
@@ -69,6 +70,7 @@ enum Fb2 {
                         if tag.name == "td" || tag.name == "th" { if !text.isEmpty { text += " | " } } else if !verse { endParagraph() }
                         textDepth += 1
                     }
+                case "poem" where body && !tag.empty: endParagraph(); poems += 1
                 case "stanza" where body: endParagraph(); verse = true
                 case "v" where body && !tag.empty: textDepth += 1
                 case "binary":
@@ -95,7 +97,7 @@ enum Fb2 {
                     let t = BookText.oneLine(titleText)
                     titleText = ""
                     // The title of the whole body is the book's own title repeated.
-                    if !t.isEmpty { paragraphs.append(RawParagraph(t, heading: depth == 0 ? 0 : min(depth, 6))) }
+                    if !t.isEmpty { paragraphs.append(RawParagraph(t, heading: depth == 0 ? 0 : min(depth + (poems > 0 ? 2 : 0), 6))) }
                 case "p", "subtitle", "text-author":
                     if body && textDepth > 0 {
                         textDepth -= 1
@@ -105,6 +107,7 @@ enum Fb2 {
                 case "tr" where body: endParagraph()
                 case "v": if textDepth > 0 { textDepth -= 1; text += "\n" }
                 case "stanza": endParagraph(); verse = false
+                case "poem": endParagraph(); poems = max(0, poems - 1)
                 default: break
                 }
             case .text(let s):

@@ -166,7 +166,7 @@ enum Epub {
 
     private static func sections(_ pages: [Page]) -> [RawSection] {
         // One long file with all the chapters in it: go by its headings.
-        if pages.count == 1 { return Chapters.split(pages[0].paragraphs) }
+        if pages.count == 1 { return Chapters.sections(pages[0].paragraphs) }
         let separate = pages.map { RawSection(title: $0.listed ?? $0.heading, paragraphs: $0.paragraphs) }
         if pages.filter({ $0.listed != nil }).count < 3 { return separate }
         // Converters cut long chapters into several files and list only the first; a file that is neither listed nor
