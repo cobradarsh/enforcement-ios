@@ -8,13 +8,6 @@ on:
     branches: [books]
 
 jobs:
-  readers:
-    runs-on: macos-15-intel
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - run: bash tests/run_books.sh
-
   samples:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -57,7 +50,7 @@ jobs:
           name: samples
           path: samples
 
-  real:
+  readers:
     needs: samples
     runs-on: macos-15-intel
     timeout-minutes: 20

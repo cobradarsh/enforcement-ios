@@ -304,7 +304,7 @@ private func huffman() -> ([UInt8], [[UInt8]]) {
     var phrases: [UInt8] = []
     for i in 0..<256 {
         offsets += be16(512 + phrases.count)
-        if i == 1 { phrases += be16(2) + [255 - 72, 255 - 101] } else { phrases += be16(1 | 0x8000) + [UInt8(i)] }
+        if i == 1 { phrases += be16(2) + [UInt8(183), UInt8(154)] } else { phrases += be16(1 | 0x8000) + [UInt8(i)] }
     }
     return (h, [Array("CDIC".utf8) + be32(16) + be32(256) + be32(8) + offsets + phrases])
 }
@@ -333,7 +333,9 @@ private func mobiTests() {
         check("known sentence", text(b).contains("Known sentence number 4 — here."))
     }
     if let h = try? HuffCdic(huff: huffman().0, dictionaries: huffman().1) {
-        check("a phrase made of phrases", (try? h.unpack([254, 255 - 33])) == Array("He!".utf8), "\((try? h.unpack([254, 255 - 33])) as Any)")
+        let coded: [UInt8] = [254, 222]
+        let plain = (try? h.unpack(coded)) ?? []
+        check("a phrase made of phrases", plain == Array("He!".utf8), "\(plain)")
     } else { check("HUFF/CDIC tables", false) }
     check("Kindle lock", problem(file("locked.azw", mobiFile(html, packing: 2, locked: true))) == .locked)
     let replica = "%MOP\u{0}\u{0}junk%PDF-1.4 the pdf itself %%EOF\n trailing"
