@@ -8,6 +8,12 @@ on:
       runner:
         description: Build machine (macos-15-intel or xcode-27)
         default: macos-15-intel
+      name:
+        description: Name of its log branch (log-<name>; begins with "xcode" on xcode-27)
+        default: macos-15-intel
+      parts:
+        description: The simulator parts it runs
+        default: screens,themes
       minutes:
         description: How long to stay
         default: "100"
@@ -17,7 +23,7 @@ permissions:
 
 jobs:
   live:
-    name: ${{ inputs.runner }}
+    name: ${{ inputs.name }} (${{ inputs.parts }})
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 170
     steps:
@@ -29,6 +35,7 @@ jobs:
           xcodebuild -version
       - name: Check every push
         env:
-          MACHINE: ${{ inputs.runner }}
+          MACHINE: ${{ inputs.name }}
+          PARTS: ${{ inputs.parts }}
           MINUTES: ${{ inputs.minutes }}
         run: bash tools/live.sh
