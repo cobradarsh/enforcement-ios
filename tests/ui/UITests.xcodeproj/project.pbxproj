@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		E0F000000000000000000003 /* UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F000000000000000000001 /* UITests.swift */; };
+		E0F000000000000000000001 /* UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITests.swift; sourceTree = "<group>"; };
+		E0F000000000000000000002 /* UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E0F000000000000000000005 = {isa = PBXGroup; children = (E0F000000000000000000001, E0F000000000000000000006, ); sourceTree = "<group>"; };
+		E0F000000000000000000006 /* Products */ = {isa = PBXGroup; children = (E0F000000000000000000002, ); name = Products; sourceTree = "<group>"; };
+		E0F000000000000000000004 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (E0F000000000000000000003, ); runOnlyForDeploymentPostprocessing = 0; };
+		E0F000000000000000000007 /* UITests */ = {isa = PBXNativeTarget; buildConfigurationList = E0F000000000000000000008; buildPhases = (E0F000000000000000000004, ); buildRules = (); dependencies = (); name = UITests; productName = UITests; productReference = E0F000000000000000000002; productType = "com.apple.product-type.bundle.ui-testing"; };
+		E0F00000000000000000000A /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; }; buildConfigurationList = E0F00000000000000000000B; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = E0F000000000000000000005; productRefGroup = E0F000000000000000000006; projectDirPath = ""; projectRoot = ""; targets = (E0F000000000000000000007, ); };
+		E0F000000000000000000009 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Manual; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; PRODUCT_BUNDLE_IDENTIFIER = com.cobradarsh.enforcement.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		E0F00000000000000000000C /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		E0F000000000000000000008 = {isa = XCConfigurationList; buildConfigurations = (E0F000000000000000000009, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		E0F00000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (E0F00000000000000000000C, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+	};
+	rootObject = E0F00000000000000000000A /* Project object */;
+}

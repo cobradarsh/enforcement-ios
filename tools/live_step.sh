@@ -48,6 +48,8 @@ if [ "$IPA" = 1 ]; then
     publish ipa || true
 fi
 [ "$PARTS" = ipa ] && PARTS=screens,themes
+# The last version whose "Open" did nothing on the iPhone 18: does the test see that?
+[ "$PARTS" = picker ] && export ENFORCEMENT_BEFORE=5980025
 
 small() { # new pictures, small, into out/shots
     mkdir -p out/shots
@@ -58,7 +60,7 @@ small() { # new pictures, small, into out/shots
         [ -f "$o" ] && [ "$o" -nt "$f" ] && continue
         sips -Z 1300 -s format jpeg -s formatOptions 72 "$f" --out "$o" > /dev/null 2>&1 || true
     done
-    cp build-sim/en-diag.log build-sim/mock.log out/ 2>/dev/null || true
+    cp build-sim/en-diag.log build-sim/mock.log build-sim/ui-*.log out/ 2>/dev/null || true
     cp -R build-sim/crashes out/ 2>/dev/null || true
 }
 echo "== simulator: ${PARTS:-screens,themes}"
