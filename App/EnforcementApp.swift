@@ -264,9 +264,9 @@ struct RootView: View {
         .overlay {
             // A soft fade under the status bar, so content scrolled up does not run into the clock.
             GeometryReader { g in
-                LinearGradient(stops: [.init(color: t.bg.opacity(0.92), location: 0), .init(color: t.bg.opacity(0.72), location: 0.55),
+                LinearGradient(stops: [.init(color: t.bg, location: 0), .init(color: t.bg.opacity(0.97), location: 0.74),
                                        .init(color: t.bg.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: g.safeAreaInsets.top + 10)
+                    .frame(height: g.safeAreaInsets.top + 12)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .ignoresSafeArea()

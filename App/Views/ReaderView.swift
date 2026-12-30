@@ -194,7 +194,7 @@ struct ReaderView: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(t.bg.opacity(0.97).ignoresSafeArea(edges: .top))
+        .background(t.bg.ignoresSafeArea(edges: .top))
         .overlay(alignment: .bottom) { Rectangle().fill(t.line).frame(height: 0.5) }
         .transition(.move(edge: .top).combined(with: .opacity))
     }
@@ -222,7 +222,7 @@ struct ReaderView: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 4)
-        .background(t.bg.opacity(0.97).ignoresSafeArea(edges: .bottom))
+        .background(t.bg.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(t.line).frame(height: 0.5) }
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }

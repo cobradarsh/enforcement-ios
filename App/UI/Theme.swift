@@ -457,6 +457,8 @@ struct ScoreRing: View {
             VStack(spacing: 1) {
                 Text("\(Int((share * 100).rounded()))%")
                     .font(.system(size: size * 0.25, weight: .bold, design: .serif))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundColor(t.title)
                 if !label.isEmpty {
                     Text(label)
